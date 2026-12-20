@@ -1,0 +1,67 @@
+name: Publish GitHub Release
+
+on:
+  push:
+    tags:
+      - "0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run package:release
+      - name: Publish release and upload Obsidian assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./manifest.json').version")"
+          title="v0.1.0 — Canvas Markdown Roundtrip"
+          test "$version" = "0.1.0"
+          test "$version" = "${GITHUB_REF_NAME}"
+          assets=(
+            artifacts/release/main.js
+            artifacts/release/manifest.json
+            artifacts/release/styles.css
+          )
+
+          gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${version}" >/dev/null
+          release_id="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+            --jq ".[] | select(.tag_name == \"${version}\") | .id" | head -n 1)"
+
+          if [ -n "${release_id}" ]; then
+            echo "Updating existing release id ${release_id} for ${version}"
+            gh release upload "${version}" "${assets[@]}" --clobber
+            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/releases/${release_id}" \
+              -f draft=false \
+              -f name="${title}" \
+              -f body="$(cat docs/release-notes-0.1.0.md)" >/dev/null
+          else
+            gh release create "${version}" "${assets[@]}" --verify-tag \
+              --title "${title}" --notes-file docs/release-notes-0.1.0.md
+          fi
+
+          gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${version}" \
+            --jq '{id, tag_name, name, draft, prerelease, html_url, assets: [.assets[] | {name, size, browser_download_url}]}' \
+            | tee release-result.json
+          node -e '
+            const r = require("./release-result.json");
+            const want = ["main.js", "manifest.json", "styles.css"];
+            const got = r.assets.map(a => a.name).sort();
+            if (r.draft || r.prerelease || JSON.stringify(got) !== JSON.stringify(want)) {
+              console.error("Release verification failed", r);
+              process.exit(1);
+            }
+            for (const a of r.assets) if (!(a.size > 0)) process.exit(1);
+            console.log("Verified published release assets:", got.join(", "));
+          '

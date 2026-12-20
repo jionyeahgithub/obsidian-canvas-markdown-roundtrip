@@ -11,8 +11,9 @@
 - [x] No default hotkey, no plugin ID inside command IDs, no sample code
 - [x] Declarative settings definitions for Obsidian 1.13+ search
 - [x] Automated tests, real Obsidian E2E evidence, real-vault read-only evidence
-- [ ] Private GitHub repository created and initial commit pushed
-- [ ] GitHub release `0.1.0` with release assets
+- [x] Private GitHub repository created and initial commit pushed
+- [ ] GitHub release `0.1.0` with release assets (pushed tag triggers
+      `.github/workflows/release.yml`, which builds and attaches the assets)
 - [ ] Repository made public after validation sign-off
 - [ ] Submitted via community.obsidian.md and reviewed/published
 
@@ -31,7 +32,8 @@ release. `manifest.json` and `versions.json` stay in the repository.
 
 1. Ensure `npm run check` passes on the exact commit.
 2. Run `npm run test:obsidian` on macOS with Obsidian CLI enabled.
-3. Build release assets from a clean checkout:
+3. Build release assets from a clean checkout (the GitHub Actions release
+   workflow performs the same steps when the `0.1.0` tag is pushed):
 
    ```bash
    npm ci
@@ -39,14 +41,15 @@ release. `manifest.json` and `versions.json` stay in the repository.
    # attach: main.js, manifest.json, styles.css
    ```
 
-4. Tag the commit exactly `0.1.0` (must equal `manifest.json` version) and
-   create a GitHub Release whose assets are `main.js`, `manifest.json`, and
-   `styles.css`.
+4. Use the tag `0.1.0` (must equal `manifest.json` version). The
+   `Publish GitHub Release` workflow uploads `main.js`, `manifest.json`, and
+   `styles.css`, publishes the draft release, and verifies the three asset
+   names, non-zero sizes, non-draft state, and non-prerelease state.
 5. Verify that a clean vault can enable the release assets, then retain the
    evidence.
 
-No GitHub Actions release workflow is included; publishing is a deliberate,
-reviewed manual step.
+The release workflow is limited to `0.1.0`; future versions should add their
+tag to its trigger deliberately.
 
 ## Public listing
 
