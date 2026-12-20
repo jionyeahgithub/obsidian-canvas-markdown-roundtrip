@@ -181,7 +181,12 @@ try {
 	check('Canvas Markdown Roundtrip is loaded in Obsidian', environment.plugin);
 	check('Plugin is enabled', environment.enabled);
 	check('All three plugin commands are registered', environment.commands.length === 3, environment.commands.join(', '));
-	report.pluginVersion = cli('plugin', 'id=canvas-markdown-roundtrip').trim();
+	const pluginInfo = cli('plugin', 'id=canvas-markdown-roundtrip').trim();
+	report.pluginVersion =
+		pluginInfo
+			.split('\n')
+			.find((line) => line.startsWith('version\t'))
+			?.split('\t')[1]?.trim() ?? pluginInfo;
 
 	// Put the test-vault window in front so dev:screenshot captures its modal.
 	evaluate(`JSON.stringify((()=>{window.electron.remote.getCurrentWindow().focus();return {ok:true}})())`);
@@ -213,6 +218,12 @@ try {
 	check('Preview modal opens in the real app', preview1.title.includes('Canvas') && preview1.title.includes('Markdown'), preview1.title);
 	check('Preview has conversion stats and target path', preview1.summary.includes('6') && preview1.target.includes('demo.md'), `${preview1.summary} | ${preview1.target}`);
 	check('Preview contains clean Markdown', preview1.preview.startsWith('# demo\n') && preview1.preview.includes('- → [Why it works](#why-it-works) — explains'));
+	check(
+		'Preview uses an explicit canvas-card container for Markdown stored inside a Canvas text card',
+		preview1.preview.includes(
+			'## Canvas Markdown Roundtrip\n\n> [!canvas-card]\n> # Canvas Markdown Roundtrip',
+		),
+	);
 	check('Preview contains no lossless-state junk', !preview1.preview.includes('canvasMarkdownRoundtrip') && !preview1.preview.includes('<!--') && !preview1.preview.includes('\u0000'));
 	check('Preview reports no warnings for the valid Canvas', preview1.warnings.length === 0, JSON.stringify(preview1.warnings));
 	report.screenshots.push(screenshot('02-canvas-to-markdown-preview.png'));
@@ -233,7 +244,14 @@ try {
 	await openFile('demo.md');
 	const mode = evaluate(`JSON.stringify({mode:app.workspace.activeLeaf.view.getMode?.()??''})`).mode;
 	if (mode !== 'preview') cli('command', 'id=markdown:toggle-preview');
-	await sleep(700);
+	await waitFor(
+		() =>
+			evaluate(`JSON.stringify({
+				ready:Array.from(app.workspace.activeLeaf.view.contentEl.querySelectorAll('a.internal-link'))
+					.some(a=>a.textContent==='Why it works'&&a.closest('li'))
+			})`).ready,
+		'reading view connection links to render',
+	);
 	const rendered = evaluate(`JSON.stringify((()=>{
 		const root=app.workspace.activeLeaf.view.contentEl;
 		const links=Array.from(root.querySelectorAll('a.internal-link'));
@@ -243,12 +261,14 @@ try {
 		return {
 			mode:app.workspace.activeLeaf.view.getMode?.(),
 			callout:!!root.querySelector('.callout[data-callout="canvas-group"]'),
+			cardCallouts:root.querySelectorAll('.callout[data-callout="canvas-card"]').length,
 			targetHref:target?.getAttribute('href')??null,
 			targetDataHref:target?.getAttribute('data-href')??null,
 			h1:Array.from(root.querySelectorAll('h1')).map(h=>h.textContent)
 		};
 	})())`);
 	check('Reading view renders the group as a native callout', rendered.callout);
+	check('Reading view renders card-local Markdown in canvas-card callouts', rendered.cardCallouts > 0, String(rendered.cardCallouts));
 	check('Reading view rewrites slug links to Obsidian heading targets', rendered.targetHref === '#Why it works' && rendered.targetDataHref === '#Why it works', `${rendered.targetHref} | ${rendered.targetDataHref}`);
 	report.screenshots.push(screenshot('03-reading-view.png'));
 
@@ -337,6 +357,113 @@ try {
 	await clickModalButton('.cmr-footer button.mod-cta');
 	await waitFor(async () => !(await modalInfo()).present, 'field-notes preview to close');
 	check('Original frontmatter and H1 survive the full round trip untouched', sha256(fsText('field-notes.md')) === report.hashes.fieldNotesMarkdownBefore);
+
+	// --- 6. Card-local Markdown fidelity without a snapshot.
+	const richOriginal = JSON.parse(fsText('rich-markdown.canvas'));
+	const expectedRichTexts = richOriginal.nodes
+		.filter((node) => node.type === 'text')
+		.map((node) => node.text);
+	evaluate(`(async()=>{
+		const p=app.plugins.plugins['canvas-markdown-roundtrip'];
+		p.settings.preserveRoundTripData=false;
+		await p.saveSettings();
+		return JSON.stringify({preserve:p.settings.preserveRoundTripData});
+	})()`);
+	await openFile('rich-markdown.canvas');
+	cli('command', 'id=canvas-markdown-roundtrip:canvas-to-markdown');
+	await waitFor(async () => (await modalInfo()).present, 'rich Markdown fidelity preview modal');
+	const preview6 = await modalInfo();
+	check(
+		'Canvas text starting with H1 keeps its original Markdown inside a canvas-card',
+		preview6.preview.includes(
+			'## H1 in a card\n\n> [!canvas-card]\n> # H1 in a card\n>\n> ## Nested heading',
+		),
+	);
+	check(
+		'Nested heading levels inside the card are not shifted and the literal list is retained',
+		preview6.preview.includes('> ## Nested heading') &&
+			!preview6.preview.includes('> ### Nested heading') &&
+			preview6.preview.includes('> - item one\n> - item two'),
+	);
+	check(
+		'A connection-looking line inside a card stays quoted content and is not an edge',
+		preview6.preview.includes('> - → [Fake](#fake)') &&
+			!preview6.preview.includes('\n- → [Fake]'),
+	);
+	check(
+		'Embed-looking and padded text stays a text card and leading/trailing spaces survive',
+		preview6.preview.includes('> ![[attachments/sketch.svg]]') &&
+			preview6.preview.includes('>   padded text  '),
+	);
+	check('Rich Markdown fidelity conversion has no warnings', preview6.warnings.length === 0, preview6.warnings.join(' | '));
+	report.screenshots.push(screenshot('08-rich-markdown-preview.png'));
+	await clickModalButton('.cmr-footer button.mod-cta');
+	await waitFor(() => existsSync(join(vaultRoot, 'rich-markdown.md')), 'rich-markdown.md to be written');
+	await waitFor(async () => !(await modalInfo()).present, 'rich Markdown preview to close');
+	const richMarkdownFirst = fsText('rich-markdown.md');
+	check('The generated Markdown resumes the exact text-card fidelity rules', richMarkdownFirst === preview6.preview);
+
+	await openFile('rich-markdown.md');
+	const richMode = evaluate(`JSON.stringify({mode:app.workspace.activeLeaf.view.getMode?.()??''})`).mode;
+	if (richMode !== 'preview') cli('command', 'id=markdown:toggle-preview');
+	await sleep(700);
+	const richRendering = evaluate(`JSON.stringify((()=>{
+		const root=app.workspace.activeLeaf.view.contentEl;
+		const cards=Array.from(root.querySelectorAll('.callout[data-callout="canvas-card"]'));
+		const rich=cards.find(c=>c.querySelector('h1'));
+		return {
+			count:cards.length,
+			h1:rich?.querySelector('h1')?.textContent??null,
+			h2:Array.from(rich?.querySelectorAll('h2')??[]).map(x=>x.textContent),
+			items:rich?.querySelectorAll('li').length??0
+		};
+	})())`);
+	check(
+		'Obsidian renders the Canvas card content as a native callout with its heading levels and list',
+		richRendering.count >= 5 &&
+			richRendering.h1 === 'H1 in a card' &&
+			richRendering.h2.includes('Nested heading') &&
+			richRendering.items === 2,
+		JSON.stringify(richRendering),
+	);
+	report.screenshots.push(screenshot('09-rich-markdown-reading-view.png'));
+
+	cli('command', 'id=canvas-markdown-roundtrip:markdown-to-canvas');
+	await waitFor(async () => (await modalInfo()).present, 'rich Markdown deterministic round-trip preview');
+	const preview7 = await modalInfo();
+	check('Deterministic return warns before replacing the original Canvas', preview7.overwrite !== null);
+	await clickModalButton('.cmr-footer button.mod-warning');
+	await waitFor(
+		() => fsText('rich-markdown.canvas').includes('"canvasMarkdownRoundtrip"'),
+		'rich-markdown.canvas to be rebuilt',
+	);
+	await waitFor(async () => !(await modalInfo()).present, 'rich Markdown return preview to close');
+	const richReturned = JSON.parse(fsText('rich-markdown.canvas'));
+	const returnedRichTexts = richReturned.nodes
+		.filter((node) => node.type === 'text')
+		.map((node) => node.text);
+	check(
+		'Every Markdown-in-Canvas text payload returns exactly without using a snapshot',
+		JSON.stringify(returnedRichTexts) === JSON.stringify(expectedRichTexts),
+		JSON.stringify(returnedRichTexts),
+	);
+	check(
+		'No literal connection-looking text became an edge: exactly the original edge remains',
+		richReturned.edges.length === 1 &&
+			richReturned.edges[0]?.label === 'explains' &&
+			richReturned.nodes.every((node) => node.type === 'text'),
+		JSON.stringify(richReturned.edges),
+	);
+	check(
+		'All embedded-looking text stayed literal text after the real-app round trip',
+		!richReturned.nodes.some((node) => node.type === 'file' || node.type === 'link'),
+	);
+	evaluate(`(async()=>{
+		const p=app.plugins.plugins['canvas-markdown-roundtrip'];
+		p.settings.preserveRoundTripData=true;
+		await p.saveSettings();
+		return JSON.stringify({preserve:p.settings.preserveRoundTripData});
+	})()`);
 
 	report.errors = cli('dev:errors');
 	check('Obsidian reports no captured JavaScript errors', report.errors === 'No errors captured.', report.errors);

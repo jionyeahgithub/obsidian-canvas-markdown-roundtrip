@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-canvas-markdown-roundtrip",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Convert Canvas diagrams to clean Markdown documents and back again.",
 	"private": true,
 	"type": "module",

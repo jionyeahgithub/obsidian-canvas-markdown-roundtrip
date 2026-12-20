@@ -62,7 +62,10 @@ function blockTitle(node: RootContent | null): string {
 		case 'code':
 			return node.lang ? `Code (${node.lang})` : 'Code';
 		case 'blockquote': {
-			const value = shorten(mdastToString(node), MAX_TITLE_LENGTH);
+			const value = shorten(
+				node.children.map((child) => mdastToString(child)).join(' '),
+				MAX_TITLE_LENGTH,
+			);
 			return value || 'Quote';
 		}
 		case 'table':

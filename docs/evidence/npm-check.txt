@@ -1,30 +1,31 @@
 
-> obsidian-canvas-markdown-roundtrip@0.1.0 check
+> obsidian-canvas-markdown-roundtrip@0.2.0 check
 > npm run lint && npm run test && npm run build
 
 
-> obsidian-canvas-markdown-roundtrip@0.1.0 lint
+> obsidian-canvas-markdown-roundtrip@0.2.0 lint
 > eslint .
 
 
-> obsidian-canvas-markdown-roundtrip@0.1.0 test
+> obsidian-canvas-markdown-roundtrip@0.2.0 test
 > vitest run
 
 
- RUN  v3.2.7 <workspace>
+ RUN  v3.2.7 /Users/reynaldomorales/Documents/Harness/canvasCmarkdown
 
  ✓ tests/layout-and-validation.test.ts (7 tests) 4ms
- ✓ tests/heading-anchors.test.ts (2 tests) 12ms
- ✓ tests/markdown-to-canvas.test.ts (9 tests) 17ms
- ✓ tests/canvas-to-markdown.test.ts (12 tests) 16ms
- ✓ tests/conversion-service.test.ts (6 tests) 24ms
- ✓ tests/roundtrip.test.ts (5 tests) 324ms
+ ✓ tests/markdown-to-canvas.test.ts (10 tests) 20ms
+ ✓ tests/heading-anchors.test.ts (2 tests) 15ms
+ ✓ tests/canvas-to-markdown.test.ts (12 tests) 21ms
+ ✓ tests/conversion-service.test.ts (7 tests) 27ms
+ ✓ tests/roundtrip.test.ts (7 tests) 507ms
+   ✓ Canvas ↔ Markdown canonical round trip > handles a deterministic corpus of randomized maps without overlap, invalid data or drift  452ms
 
  Test Files  6 passed (6)
-      Tests  41 passed (41)
-   Start at  12:56:23
-   Duration  599ms (transform 182ms, setup 0ms, collect 636ms, tests 396ms, environment 1ms, prepare 203ms)
+      Tests  45 passed (45)
+   Start at  18:32:21
+   Duration  780ms (transform 165ms, setup 0ms, collect 630ms, tests 594ms, environment 0ms, prepare 204ms)
 
 
-> obsidian-canvas-markdown-roundtrip@0.1.0 build
+> obsidian-canvas-markdown-roundtrip@0.2.0 build
 > tsc --noEmit && node esbuild.config.mjs production

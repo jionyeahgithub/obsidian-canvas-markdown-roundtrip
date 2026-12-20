@@ -94,6 +94,7 @@ export type ConversionWarningCode =
 	| 'duplicate-id-regenerated'
 	| 'unknown-heading-level'
 	| 'unsupported-node'
+	| 'invalid-card-container'
 	| 'state-save-failed';
 
 export interface ConversionWarning {

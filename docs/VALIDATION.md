@@ -1,12 +1,13 @@
-# Verification record — 0.1.0
+# Verification record — 0.2.0
 
-**Verdict:** the 0.1.0 build passes static checks, 41 automated core/service
-tests, 42 assertions in a real Obsidian 1.15.1 window, and a read-only pass over
-9 real vault Canvas files. No JavaScript errors were captured by Obsidian
-during the end-to-end run.
+**Verdict:** the 0.2.0 build passes static checks, 45 automated core/service
+tests, 57 assertions in a real Obsidian 1.15.1 window, and a read-only pass over
+10 real vault Canvas files. No JavaScript errors were captured by Obsidian
+during the end-to-end run. Every text/file/link content payload in those 10
+real Canvases is preserved exactly by the clean deterministic round trip.
 
 Environment: macOS (Apple silicon), Node 24.6.0, npm 11.19.0, Obsidian 1.15.1
-(installer 1.15.1), plugin `canvas-markdown-roundtrip` 0.1.0.
+(installer 1.15.1), plugin `canvas-markdown-roundtrip` 0.2.0.
 
 ## Static checks, tests, and build
 
@@ -19,13 +20,13 @@ npm run check
 This runs ESLint with `eslint-plugin-obsidianmd`'s recommended rules,
 type-checking via the build, Vitest, and the production esbuild bundle.
 
-Result at 0.1.0:
+Result at 0.2.0:
 
 | Gate | Result |
 | --- | --- |
 | ESLint | 0 errors, 0 warnings |
 | TypeScript | passes with strict mode, `noUncheckedIndexedAccess`, `noImplicitReturns` |
-| Vitest | **6 files, 41 tests passed** |
+| Vitest | **6 files, 45 tests passed** |
 | Production build | succeeds; `main.js` is a self-contained CJS bundle whose only runtime external is `obsidian` |
 | DOM injection scan | 0 `innerHTML` occurrences in `main.js`; the HTML-entity helper was redirected to its table implementation in the build |
 | Network/runtime scan | no `fetch`, `XMLHttpRequest`, WebSocket, or remote runtime dependency in `main.js` |
@@ -34,9 +35,9 @@ Test suites:
 
 | File | What it proves |
 | --- | --- |
-| `canvas-to-markdown.test.ts` | clean titles, nested heading safety, duplicate anchors, file/link/group rendering, nested formatting, warnings, empty inputs |
-| `markdown-to-canvas.test.ts` | outline detection, preamble, file/link detection rules, callout groups, unresolved link preservation, fenced code safety, frontmatter warning, anchors |
-| `roundtrip.test.ts` | fixed-point round trips including headings, repeated titles, links, files, cycles and groups; **60 deterministic randomized maps** checked for idempotence, Canvas validity and non-overlapping cards; backward-link order stability |
+| `canvas-to-markdown.test.ts` | clean labels, card-local Markdown containers, unshifted heading levels, duplicate anchors, explicit file/link/group rendering, warnings, empty inputs |
+| `markdown-to-canvas.test.ts` | outline detection, preamble, explicit file/link container rules, malformed-container fallback, callout groups, unresolved link preservation, fenced code safety, frontmatter warning, anchors |
+| `roundtrip.test.ts` | exact text recovery for Markdown-in-Canvas edge cases and file/link lookalikes; fixed-point round trips including headings, repeated titles, links, files, cycles and groups; **60 deterministic randomized maps** checked for idempotence, Canvas validity, exact text payloads and non-overlapping cards; backward-link order stability |
 | `layout-and-validation.test.ts` | reading-order grid, layered layout, group containment, determinism, empty input, spec validation errors |
 | `conversion-service.test.ts` | preview/state logic, snapshot restore after deleting a target, edited source fallback, Obsidian-normalized Canvas equivalence, disabled-state cleanup |
 | `heading-anchors.test.ts` | GFM slug (including duplicates and Chinese) → heading text mapping; body-heading collision avoidance |
@@ -60,7 +61,7 @@ Prerequisites:
 file checks. It reloads the window, then drives the real UI and inspects the
 real vault. It asserts rather than merely logging.
 
-**Result: 42 passed assertions, 0 captured JS errors.**
+**Result: 57 passed assertions, 0 captured JS errors.**
 
 Highlights from the run:
 
@@ -69,9 +70,11 @@ Highlights from the run:
 - written `demo.md` equals the preview text exactly;
 - preview contains no state metadata, comments, NUL, or lossless payload;
 - Reading view renders the group as a native callout;
-- the in-memory bridge rewrites the generated `#why-it-works` anchor to
-  `data-href="#Why it works"` and a real `link.click()` moved the reading pane
-  from scroll 0 to 417 px, placing the target heading at 77 px from the top;
+- Reading view renders the new `canvas-card` callout with its nested H1/H2 and
+  list intact; the in-memory bridge rewrites the generated `#why-it-works`
+  anchor to `data-href="#Why it works"` and a real `link.click()` moved the
+  reading pane from scroll 0 to 565 px, placing the target heading at 77 px
+  from the top;
 - deleting the Canvas target and converting the unchanged Markdown restored the
   snapshot byte-for-byte (`sha256 8284f047160f306aa2ba14e3c522b8f5afb5a78c5de1662ed43f25c301fb4d9c`);
 - editing the Markdown target and converting again shows the explicit overwrite
@@ -82,10 +85,14 @@ Highlights from the run:
   metadata; the round trip returned the original Markdown, frontmatter and H1
   unchanged;
 - Obsidian preserved the `canvasMarkdownRoundtrip` top-level metadata;
+- with exact snapshots disabled, a dedicated 7-card Canvas round-tripped every
+  payload exactly: H1/H2 in a card stayed H1/H2, connection-looking text did not
+  become an edge, embed-looking text stayed text, and leading/trailing spaces
+  were retained;
 - `dev:errors` returned `No errors captured.`
 
 Sanitized machine report:
-[`docs/evidence/obsidian-e2e-0.1.0.json`](evidence/obsidian-e2e-0.1.0.json).
+  [`docs/evidence/obsidian-e2e-0.2.0.json`](evidence/obsidian-e2e-0.2.0.json).
 The original screenshots are committed under
 [`docs/evidence/screenshots/`](evidence/screenshots/).
 
@@ -107,16 +114,17 @@ committed because it contains local paths/filenames. Aggregate result:
 
 | Metric | Result |
 | --- | ---: |
-| Canvas files | 9 |
-| Nodes | 419 |
-| Edges | 410 |
+| Canvas files | 10 |
+| Nodes | 424 |
+| Edges | 414 |
 | Groups | 1 |
-| Convertible sections | 418 |
-| Emitted connections | 410 |
+| Convertible sections | 423 |
+| Emitted connections | 414 |
 | Generation warnings | 0 |
-| Generated Canvas valid | **9 / 9** |
-| Canonical Markdown → Canvas → Markdown idempotent | **9 / 9** |
-| Output free of state junk / `undefined` / `[object Object]` / NUL | **9 / 9** |
+| Generated Canvas valid | **10 / 10** |
+| Canonical Markdown → Canvas → Markdown idempotent | **10 / 10** |
+| Text/file/link content payloads preserved exactly | **423 / 423** |
+| Output free of state junk / `undefined` / `[object Object]` / NUL | **10 / 10** |
 | Original Canvas content hash unchanged | **yes** |
 
 Sanitized aggregate:
@@ -124,8 +132,9 @@ Sanitized aggregate:
 
 The real files include long prose cards, headings inside cards, repeated short
 labels, Chinese text and titles, a 106-node map, a 105-node group-bearing map
-with cycles/duplicates, and 9 files of varying sizes. No user text, file names,
-or personal data from that vault is copied into the repository or this report.
+with cycles/duplicates, and 10 files of varying sizes including a 55-node map.
+No user text, file names, or personal data from that vault is copied into the
+repository or this report.
 
 ## Delivery and settings checks
 

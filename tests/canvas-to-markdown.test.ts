@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { canvasToMarkdown } from '../src/core/canvas-to-markdown';
+import { markdownToCanvas } from '../src/core/markdown-to-canvas';
 import type { CanvasDocument } from '../src/core/types';
 import { linkEdge, textNode } from './helpers';
 
@@ -20,9 +21,12 @@ describe('canvasToMarkdown', () => {
 		const result = canvasToMarkdown(doc, { documentTitle: 'Product' });
 		expect(result.markdown).toBe(
 			[
-			'## Product',
+				'## Product',
 				'',
-				'A calm place for ideas.',
+				'> [!canvas-card]',
+				'> # Product',
+				'>',
+				'> A calm place for ideas.',
 				'',
 				'- → [Research](#research) — starts with',
 				'- → [Design](#design)',
@@ -63,19 +67,20 @@ describe('canvasToMarkdown', () => {
 		expect(markdown.indexOf('## Middle')).toBeLessThan(markdown.indexOf('## Leaf'));
 	});
 
-	it('normalizes nested card headings so they do not become new sections', () => {
+	it('keeps card-internal Markdown inside canvas-card callouts without shifting headings', () => {
+		const sourceText =
+			'# Main title\n\nIntro.\n\n## Sub section\n\nText.\n\n### Deep\n\nEnd.';
 		const doc: CanvasDocument = {
-			nodes: [
-				textNode(
-					'a',
-					'# Main title\n\nIntro.\n\n## Sub section\n\nText.\n\n### Deep\n\nEnd.',
-				),
-			],
+			nodes: [textNode('a', sourceText)],
 			edges: [],
 		};
 		const markdown = canvasToMarkdown(doc).markdown;
-		expect(markdown).toContain('## Main title\n\nIntro.\n\n### Sub section\n\nText.\n\n#### Deep');
+		expect(markdown).toContain(
+			'## Main title\n\n> [!canvas-card]\n> # Main title\n>\n> Intro.\n>\n> ## Sub section\n>\n> Text.\n>\n> ### Deep\n>\n> End.',
+		);
 		expect(markdown.match(/^## /gm)).toHaveLength(1);
+		const returned = markdownToCanvas(markdown).canvas.nodes[0];
+		expect(returned).toMatchObject({ type: 'text', text: sourceText });
 	});
 
 	it('makes duplicate titles unambiguous and links by their new anchors', () => {
@@ -129,8 +134,12 @@ describe('canvasToMarkdown', () => {
 			edges: [],
 		};
 		const markdown = canvasToMarkdown(doc).markdown;
-		expect(markdown).toContain('## diagram.png\n\n![[assets/diagram.png]]');
-		expect(markdown).toContain('## example.com\n\n<https://example.com/docs>');
+		expect(markdown).toContain(
+			'## diagram.png\n\n> [!canvas-file]\n> ![[assets/diagram.png]]',
+		);
+		expect(markdown).toContain(
+			'## example.com\n\n> [!canvas-link]\n> <https://example.com/docs>',
+		);
 	});
 
 	it('renders a group as a clean callout with links to its members', () => {
@@ -164,8 +173,8 @@ describe('canvasToMarkdown', () => {
 	it('preserves pipe characters in code tables and does not treat code comments as metadata', () => {
 		const code = '```md\n## not a section\n<!-- not metadata -->\n```';
 		const markdown = canvasToMarkdown({ nodes: [textNode('a', code)], edges: [] }).markdown;
-		expect(markdown).toContain('## Code (md)\n\n```md\n## not a section');
-		expect(markdown).toContain('<!-- not metadata -->');
+		expect(markdown).toContain('## Code (md)\n\n> [!canvas-card]\n> ```md\n> ## not a section');
+		expect(markdown).toContain('> <!-- not metadata -->');
 	});
 
 	it('warns instead of silently discarding unsupported or dangling relationships', () => {
@@ -191,7 +200,7 @@ describe('canvasToMarkdown', () => {
 
 	it('supports empty text and an empty canvas without producing junk', () => {
 		expect(canvasToMarkdown({ nodes: [textNode('empty', '')], edges: [] }).markdown).toBe(
-			'## Untitled\n',
+			'## Untitled\n\n> [!canvas-card]\n',
 		);
 		const empty = canvasToMarkdown({ nodes: [], edges: [] }, { documentTitle: 'Empty' });
 		expect(empty.markdown).toBe('# Empty\n');

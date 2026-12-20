@@ -32,7 +32,7 @@ describe('markdownToCanvas', () => {
 		);
 		expect(texts.map((node) => node.text)).toEqual([
 			'## Product\n\nA small idea.',
-			'## Research',
+			'Research',
 			'## Design\n\nMake it obvious.',
 		]);
 		expect(result.canvas.edges).toHaveLength(2);
@@ -62,8 +62,27 @@ describe('markdownToCanvas', () => {
 		expect(preamble.canvas.nodes[0]).toMatchObject({ type: 'text', text: 'Opening text.' });
 	});
 
-	it('restores file and link nodes only when the generated heading matches', () => {
+	it('restores file and link nodes only from explicit canvas-file/canvas-link containers', () => {
 		const generated = [
+			'## diagram.png',
+			'',
+			'> [!canvas-file]',
+			'> ![[assets/diagram.png]]',
+			'',
+			'## example.com',
+			'',
+			'> [!canvas-link]',
+			'> <https://example.com/docs>',
+			'',
+		].join('\n');
+		const nodes = markdownToCanvas(generated).canvas.nodes;
+		expect(nodes[0]).toMatchObject({ type: 'file', file: 'assets/diagram.png' });
+		expect(nodes[1]).toMatchObject({ type: 'link', url: 'https://example.com/docs' });
+
+		// Plain outline-looking embeds/autolinks are literal card text, not
+		// silently reclassified nodes. This is the same class of ambiguity as a
+		// heading or connection-looking line inside a Canvas text card.
+		const ambiguous = [
 			'## diagram.png',
 			'',
 			'![[assets/diagram.png]]',
@@ -73,17 +92,29 @@ describe('markdownToCanvas', () => {
 			'<https://example.com/docs>',
 			'',
 		].join('\n');
-		const nodes = markdownToCanvas(generated).canvas.nodes;
-		expect(nodes[0]).toMatchObject({ type: 'file', file: 'assets/diagram.png' });
-		expect(nodes[1]).toMatchObject({ type: 'link', url: 'https://example.com/docs' });
-
-		const customHeading = '## Architecture sketch\n\n![[assets/diagram.png]]\n';
-		const textNodes = markdownToCanvas(customHeading).canvas.nodes;
+		const textNodes = markdownToCanvas(ambiguous).canvas.nodes;
+		expect(textNodes).toHaveLength(2);
 		expect(textNodes[0]).toMatchObject({ type: 'text' });
 		expect(textNodes[0]).toHaveProperty(
 			'text',
-			'## Architecture sketch\n\n![[assets/diagram.png]]',
+			'## diagram.png\n\n![[assets/diagram.png]]',
 		);
+		expect(textNodes[1]).toMatchObject({
+			type: 'text',
+			text: '## example.com\n\n<https://example.com/docs>',
+		});
+
+		const customHeading = [
+			'## Architecture sketch',
+			'',
+			'> [!canvas-file]',
+			'> ![[assets/diagram.png]]',
+			'',
+		].join('\n');
+		expect(markdownToCanvas(customHeading).canvas.nodes[0]).toMatchObject({
+			type: 'file',
+			file: 'assets/diagram.png',
+		});
 	});
 
 	it('creates groups from the canvas-group callout and contains only its members', () => {
@@ -112,8 +143,20 @@ describe('markdownToCanvas', () => {
 				node.x + node.width / 2 <= group.x + group.width &&
 				node.y + node.height / 2 >= group.y &&
 				node.y + node.height / 2 <= group.y + group.height;
-			expect(centreInside).toBe(['## Alpha', '## Beta'].includes(String(node.text)));
+			expect(centreInside).toBe(['Alpha', 'Beta'].includes(String(node.text)));
 		}
+	});
+
+	it('falls back to text with a warning for a malformed file or link container', () => {
+		const result = markdownToCanvas(
+			'## Broken file\n\n> [!canvas-file]\n> not a wikilink\n\n## Broken link\n\n> [!canvas-link]\n> not an autolink\n',
+		);
+		expect(result.canvas.nodes.map((node) => node.type)).toEqual(['text', 'text']);
+		expect(result.canvas.edges).toEqual([]);
+		expect(result.warnings.map((warning) => warning.code)).toEqual([
+			'invalid-card-container',
+			'invalid-card-container',
+		]);
 	});
 
 	it('supports wikilink connections but keeps unresolved link lines as content', () => {

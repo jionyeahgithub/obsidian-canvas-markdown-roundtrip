@@ -1,10 +1,14 @@
 {
 	"id": "canvas-markdown-roundtrip",
 	"name": "Canvas Markdown Roundtrip",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"minAppVersion": "1.13.0",
 	"description": "Convert Canvas diagrams to clean Markdown documents and back again.",
 	"author": "jionyeahgithub",
 	"authorUrl": "https://github.com/jionyeahgithub",
+	"fundingUrl": {
+		"WeChat Pay": "https://github.com/jionyeahgithub/obsidian-canvas-markdown-roundtrip#wechat-pay",
+		"Alipay": "https://github.com/jionyeahgithub/obsidian-canvas-markdown-roundtrip#alipay"
+	},
 	"isDesktopOnly": false
 }

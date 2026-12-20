@@ -1,0 +1,75 @@
+{
+	"nodes": [
+		{
+			"id": "rich",
+			"type": "text",
+			"text": "# H1 in a card\n\n## Nested heading\n\n- item one\n- item two",
+			"x": 0,
+			"y": 0,
+			"width": 420,
+			"height": 230
+		},
+		{
+			"id": "label",
+			"type": "text",
+			"text": "A plain label",
+			"x": 520,
+			"y": 0,
+			"width": 300,
+			"height": 100
+		},
+		{
+			"id": "existing",
+			"type": "text",
+			"text": "## Already an H2\n\nBody **with emphasis**.",
+			"x": 520,
+			"y": 150,
+			"width": 300,
+			"height": 120
+		},
+		{
+			"id": "literal",
+			"type": "text",
+			"text": "- → [Fake](#fake)",
+			"x": 1040,
+			"y": 0,
+			"width": 300,
+			"height": 100
+		},
+		{
+			"id": "embedLike",
+			"type": "text",
+			"text": "![[attachments/sketch.svg]]",
+			"x": 1040,
+			"y": 150,
+			"width": 300,
+			"height": 100
+		},
+		{
+			"id": "quote",
+			"type": "text",
+			"text": "> quoted line\n>\n> second quote",
+			"x": 1040,
+			"y": 300,
+			"width": 300,
+			"height": 120
+		},
+		{
+			"id": "whitespace",
+			"type": "text",
+			"text": "  padded text  ",
+			"x": 1560,
+			"y": 0,
+			"width": 300,
+			"height": 100
+		}
+	],
+	"edges": [
+		{
+			"id": "e1",
+			"fromNode": "rich",
+			"toNode": "label",
+			"label": "explains"
+		}
+	]
+}

@@ -6,6 +6,35 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-20
+
+### Added
+
+- Visible `canvas-card` containers for Canvas text cards whose Markdown cannot
+  be represented safely as a plain H2 section.
+- Explicit `canvas-file` and `canvas-link` containers for file and link nodes.
+- `invalid-card-container` warning with safe text fallback for malformed file
+  or link containers.
+- Optional WeChat Pay and Alipay coffee-tip QR codes in both READMEs, linked
+  through `fundingUrl` in the plugin manifest.
+
+### Fixed
+
+- Markdown inside Canvas text cards keeps its original heading levels and
+  block structure; it is no longer shifted, promoted, or flattened.
+- Short inline-formatted text, duplicate-title cards, leading/trailing spaces,
+  literal connection-looking lines, embed-looking text, and autolink-looking
+  text all round-trip exactly without relying on a snapshot.
+- Plain Markdown sections containing only an embed or autolink are no longer
+  silently converted into file/link nodes.
+- The snapshot signature includes format version 2, invalidating stale 0.1.0
+  clean-format caches once after upgrading.
+
+### Verification
+
+- 45 Vitest checks, 57 real Obsidian E2E assertions, and a read-only pass over
+  10 real vault Canvases (424 nodes, 414 edges): all content payloads preserved.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added

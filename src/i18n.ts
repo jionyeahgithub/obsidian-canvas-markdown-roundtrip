@@ -149,6 +149,7 @@ const ZH_WARNINGS: Record<ConversionWarningCode, string> = {
 	'duplicate-id-regenerated': '重复的 id 已重新生成。',
 	'unknown-heading-level': '存在无法映射的标题层级。',
 	'unsupported-node': '不支持的节点已跳过。',
+	'invalid-card-container': '卡片容器内的文件嵌入或链接格式无效，已按普通文本卡片处理。',
 	'state-save-failed': '转换成功，但无损往返数据未能保存。',
 };
 

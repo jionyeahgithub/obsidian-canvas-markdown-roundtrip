@@ -205,6 +205,41 @@ describe('ConversionService and hidden round-trip state', () => {
 		expect(prepared.outputText).not.toContain('→ [Child]');
 	});
 
+	it('invalidates a pre-v2 clean-format snapshot after the Canvas text encoding upgrade', async () => {
+		const { vault, service } = setup();
+		const sourceCanvas = fakeFile('board.canvas');
+		vault.files.set(
+			sourceCanvas.path,
+			JSON.stringify({
+				nodes: [
+					{
+						id: 'rich',
+						type: 'text',
+						text: '# Heading\n\n## Nested\n\nBody **bold**.',
+						x: 0,
+						y: 0,
+						width: 300,
+						height: 100,
+					},
+				],
+				edges: [],
+			}),
+		);
+		await service.commit(await service.prepare(sourceCanvas));
+		const statePath = statePathFor('board.canvas');
+		const legacyState = JSON.parse(vault.files.get(statePath) ?? '{}') as {
+			signature: string;
+		};
+		const legacySignature = JSON.parse(legacyState.signature) as Record<string, unknown>;
+		delete legacySignature.format;
+		legacyState.signature = JSON.stringify(legacySignature);
+		vault.files.set(statePath, JSON.stringify(legacyState));
+
+		const prepared = await service.prepare(sourceCanvas);
+		expect(prepared.restoredSnapshot).toBe(false);
+		expect(prepared.outputText).toContain('> [!canvas-card]');
+	});
+
 	it('can disable state writes and removes stale state on the next successful commit', async () => {
 		const { vault, service, settings } = setup();
 		const sourceCanvas = fakeFile('board.canvas');

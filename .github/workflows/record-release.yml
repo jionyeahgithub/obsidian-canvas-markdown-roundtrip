@@ -14,15 +14,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Wait for the published 0.1.0 release and record its assets
+      - name: Wait for the current manifest release and record its assets
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
+          version="$(node -p "require('./manifest.json').version")"
+          evidence="docs/evidence/github-release-${version}.json"
           ok=0
           for attempt in $(seq 1 72); do
-            if gh release view 0.1.0 --json name,tagName,isDraft,isPrerelease,url,publishedAt,assets \
+            if gh release view "${version}" --json name,tagName,isDraft,isPrerelease,url,publishedAt,assets \
               > release-view.json 2>/dev/null; then
               if jq -e '
                 .isDraft == false and .isPrerelease == false and
@@ -39,14 +41,14 @@ jobs:
           jq '{
             name, tagName, isDraft, isPrerelease, url, publishedAt,
             assets: [.assets[] | {name, size, state, content_type}]
-          }' release-view.json > docs/evidence/github-release-0.1.0.json
-          cat docs/evidence/github-release-0.1.0.json
+          }' release-view.json > "${evidence}"
+          cat "${evidence}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/evidence/github-release-0.1.0.json
+          git add "${evidence}"
           if git diff --cached --quiet; then
             echo "Release evidence is already committed."
           else
-            git commit -m "ci: record verified 0.1.0 release evidence"
+            git commit -m "ci: record verified ${version} release evidence"
             git push origin main
           fi

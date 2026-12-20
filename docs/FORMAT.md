@@ -15,13 +15,24 @@ and no frontmatter added behind your back.
 
 ## Section title
 
-Section body, kept as ordinary Markdown.
+> [!canvas-card]
+> ## Markdown that belongs to this card
+>
+> Body with **formatting**, a list, and a literal `- → [link](#target)` line:
+>
+> - one
+> - two
 
 - → [Another section](#another-section) — edge label
 
 ## Another section
 
 Body.
+
+## diagram.png
+
+> [!canvas-file]
+> ![[assets/diagram.png]]
 ```
 
 ### Document title
@@ -34,30 +45,105 @@ Body.
 
 ### Sections = cards
 
-- Every heading at the shallowest non-title heading level starts a card.
-  Generated documents use H2 consistently, even when the input note used H3
-  for its sections.
+- Every H2 heading in a generated document is a structural **card label**.
+  Labels are used for navigation links and anchors; they are not automatically
+  part of the card's text. Generated documents use H2 consistently.
 - Headings inside fenced code blocks, blockquotes, lists, and other non-top-level
   Markdown never start a card.
 - Content before the first section becomes an introductory text card.
-- Deeper headings stay inside their card. During Canvas → Markdown they are
-  shifted below the generated H2: at least H3, preserving relative depth up to
-  H6. Thus a card's own subheading does not become a new card on the way back.
 - Section titles that repeat get human-readable suffixes (`Notes`, `Notes (2)`,
-  …). They are also made distinct from headings inside card bodies.
+  …). When an exact source title cannot be renamed without changing text, the
+  card uses the explicit `canvas-card` form below and its label receives the
+  suffix.
 
-### Section bodies
+### Card-local Markdown is not document structure
 
-- The first heading of a Canvas text node, when present, is promoted to the
-  section heading rather than repeated in the body.
-- A short single-line node is just a section heading.
-- A longer paragraph gets a short natural clause as its heading (for example up
-  to a Chinese colon/comma or an English sentence boundary), while the complete
-  paragraph stays untouched in the body. This avoids 100-character headings and
-  avoids mid-sentence truncation.
-- Lists, code blocks, quotes, tables, formulas, callouts, wiki links, and other
-  rich Markdown are kept as written; fenced code is never parsed as headings or
-  connection metadata.
+Obsidian text cards store ordinary Markdown. Turning that Markdown into document
+headings would shift heading levels and make card text collide with section
+structure, so version 0.2.0 uses an explicit, visible container. All of these
+forms are supported by the same round trip:
+
+**1. Short plain-text labels.** A single-line, single-paragraph plain-text card
+of at most 32 characters uses the section heading itself:
+
+```markdown
+## Alpha
+```
+
+On the way back, a heading-only section becomes the heading's inline source, so
+the Canvas text is exactly `Alpha` again. Inline formatting, links, HTML-like
+text, or Obsidian syntax (`[[…]]`, `%%…%%`, `==…==`) skip this shorthand.
+
+**2. An existing H2 section.** When the whole card text is already exactly one
+`##` section (one H2 followed by its body), it is emitted verbatim, including
+its original body and any deeper headings. Heading levels inside that text are
+never shifted:
+
+```markdown
+## Already an H2
+
+Body **with emphasis**.
+```
+
+This keeps ordinary Markdown outlines — and existing Canvas cards that already
+look like H2 sections — readable and round-trippable.
+
+**3. The explicit `canvas-card` container.** Everything else is a generated
+label followed by an Obsidian callout whose content is the card's exact
+Markdown:
+
+````markdown
+## A heading inside the card
+
+> [!canvas-card]
+> # A heading inside the card
+>
+> - item one
+> - item two
+> - → [not a connection](#not-a-connection)
+>
+> ```ts
+> const stillCode = true;
+> ```
+````
+
+- The first `##` line is the deterministic navigation label (repeated labels
+  receive ` (2)`, ` (3)`, …). It is not added to the restored Canvas text.
+- Every line after `> [!canvas-card]` is literal card content. Its headings keep
+  their original levels; lists, tables, blockquotes, code fences, links, inline
+  math, HTML-looking text, and connection-looking lines stay exactly where the
+  author put them. Embedded `canvas-card` markers are literally content.
+- Leading/trailing spaces and blank lines inside the quoted content are
+  preserved. Line endings are normalized to LF for this clean representation;
+  the optional exact snapshot retains the original CRLF bytes.
+- If the card is not a short plain label and not an existing H2 section, its
+  label is derived from the first heading, first list item, code language, the
+  first quote line, or a natural clause; the label is cosmetic navigation text,
+  never the source of truth for the card body.
+
+### File and link nodes
+
+File and link nodes use distinct visible containers so literal lookalike text
+is never silently reclassified:
+
+```markdown
+## diagram.png
+
+> [!canvas-file]
+> ![[assets/diagram.png]]
+
+## jsoncanvas.org
+
+> [!canvas-link]
+> <https://jsoncanvas.org>
+```
+
+A plain Markdown section such as `## diagram.png` containing only
+`![[assets/diagram.png]]`, or a literal `![[…]]` in a Canvas text card, stays a
+text card. Only the explicit `canvas-file` / `canvas-link` containers restore
+file/link nodes. Malformed containers revert to ordinary text with an
+`invalid-card-container` warning. A file node may include a `#subpath`; the
+file label is only a label and may be renamed without losing the node.
 
 ### Connections
 
@@ -74,9 +160,11 @@ their source section:
   text in memory so Obsidian's own same-note heading navigation recognizes it
   in Reading view and Live Preview. The file on disk is not modified.
 - Edge labels are collapsed to one line. Duplicate edges remain duplicate lines.
-- Connection lines are the **last contiguous bullet block** of a section. A
-  hand-authored link line is recognized only in that generated shape
-  (`- → [text](#anchor)` or `- → [[#heading]]`, label after ` — `).
+- Connection lines are the **last contiguous top-level bullet block** of a
+  section, outside any card callout. A hand-authored link line is recognized
+  only in that generated shape (`- → [text](#anchor)` or `- → [[#heading]]`,
+  label after ` — `). A literal line of that shape inside a Canvas text card is
+  quoted inside its `canvas-card` container and never becomes an edge.
 - Unresolved connection lines are put back into the section body with a warning
   instead of being silently discarded.
 - `Include connections` can be turned off. The relationships are then omitted
@@ -99,28 +187,6 @@ Canvas groups are emitted near the top as an Obsidian callout:
   to Markdown does not accidentally pull unrelated nearby cards into the group.
 - Exact overlapping/nested geometry is retained by lossless round-trip data.
   Without that state, nested groups are best-effort.
-
-### File and link nodes
-
-```markdown
-## diagram.png
-
-![[assets/diagram.png]]
-
-## jsoncanvas.org
-
-<https://jsoncanvas.org>
-```
-
-- A file node becomes a normal Obsidian embed. Its generated heading is the
-  file basename.
-- A link node becomes a normal autolink. Its generated heading is the hostname
-  (without `www.`), or a shortened URL when there is no hostname.
-- On the way back, a section becomes a file/link node only when its entire body
-  is that single embed/autolink **and** its heading is the matching generated
-  title (optionally with the duplicate suffix). If a user gives a section a
-  custom heading over an embed, it remains a text card so the heading is not
-  lost.
 
 ### Source order
 
@@ -171,13 +237,17 @@ Each state file has this shape:
   "version": 1,
   "markdown": "…exact text…",
   "canvas": "{…exact JSON text…}",
-  "signature": "{\"showDocumentTitle\":true,…}",
+  "signature": "{\"format\":2,\"showDocumentTitle\":true,…}",
   "updatedAt": "2026-12-20T…"
 }
 ```
 
 - If the source side still matches its stored snapshot and conversion settings
   did not change, the other side is restored from the exact stored text.
+- The signature includes the clean format version. Version 0.2.0 uses format 2
+  (visible `canvas-card` / `canvas-file` / `canvas-link` containers); a snapshot
+  restored from the 0.1.0 clean format is ignored once so the improved encoding
+  can be generated. The sidecar file structure itself is still `version: 1`.
 - Markdown comparison tolerates only line-ending and trailing-whitespace
   normalization. Canvas comparison interprets JSON so whitespace/key order do
   not matter, and ignores Obsidian's automatic width/height adjustments on file

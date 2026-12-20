@@ -1,4 +1,6 @@
 import GithubSlugger from 'github-slugger';
+import { serializeCanvasCard } from './card-format';
+import { parseBridgeMarkdown } from './markdown-document';
 import {
 	deriveFileNodeTitle,
 	deriveLinkNodeTitle,
@@ -30,9 +32,26 @@ interface PreparedNode {
 	index: number;
 	node: CanvasNode;
 	title: string;
-	body: string;
+	/** Complete generated section text; may be a bare H2 section or a callout wrapper. */
+	sectionMarkdown: string;
 	slug: string;
 }
+
+interface BareTextEncoding {
+	mode: 'label' | 'section';
+	sectionMarkdown: string;
+	title: string;
+}
+
+interface DraftNode {
+	index: number;
+	node: CanvasNode;
+	text: string;
+	title: string;
+	bare: BareTextEncoding | null;
+}
+
+const MAX_BARE_LABEL_LENGTH = 32;
 
 interface ResolvedEdge {
 	source: number;
@@ -143,6 +162,67 @@ function titleKey(value: string): string {
 		.replace(/[\s\p{P}\p{S}]+/gu, '');
 }
 
+/**
+ * Decide whether the clean profile can represent this Canvas text without a
+ * callout container, and if so which exact form it will read back as.
+ *
+ * Label form: a short single paragraph such as "Alpha" or "**Bold**" is the
+ * section heading itself. Heading-only sections read back as their literal
+ * inline source, so Markdown emphasis is preserved.
+ *
+ * Section form: text which is already one canonical H2 section (one H2 plus
+ * any literal body) is emitted verbatim as before. This keeps ordinary
+ * Markdown notes reversible and avoids touching natural H2-based Canvas cards.
+ *
+ * Everything else gets the explicit canvas-card callout container.
+ */
+function bareTextEncoding(text: string): BareTextEncoding | null {
+	if (text === '') return null;
+
+	if (
+		!text.includes('\n') &&
+		text.trim() === text &&
+		Array.from(text).length <= MAX_BARE_LABEL_LENGTH
+	) {
+		const original = parseMarkdown(text);
+		const paragraph = original.children[0];
+		if (
+			original.children.length === 1 &&
+			paragraph?.type === 'paragraph' &&
+			paragraph.children.every((child) => child.type === 'text') &&
+			// Obsidian extends CommonMark with wikilinks, comments and highlights.
+			// Do not let the remark parser mistake those for safe plain heading text.
+			!/[[\]<>]|%%|==/.test(text)
+		) {
+			const candidate = `## ${text}`;
+			const parsed = parseBridgeMarkdown(candidate);
+			if (
+				parsed.warnings.length === 0 &&
+				parsed.documentTitle === null &&
+				parsed.preamble === '' &&
+				parsed.sections.length === 1 &&
+				parsed.sections[0]?.kind === 'text' &&
+				parsed.sections[0].text === text
+			) {
+				return { mode: 'label', sectionMarkdown: candidate, title: parsed.sections[0].title };
+			}
+		}
+	}
+
+	const parsed = parseBridgeMarkdown(text);
+	if (
+		parsed.warnings.length === 0 &&
+		parsed.documentTitle === null &&
+		parsed.preamble === '' &&
+		parsed.sections.length === 1 &&
+		parsed.sections[0]?.kind === 'text' &&
+		parsed.sections[0].text === text
+	) {
+		return { mode: 'section', sectionMarkdown: text, title: parsed.sections[0].title };
+	}
+	return null;
+}
+
 export function canvasToMarkdown(
 	canvas: CanvasDocument,
 	options: CanvasToMarkdownOptions = {},
@@ -204,33 +284,39 @@ export function canvasToMarkdown(
 		}
 	}
 
-	const drafts: Array<{ index: number; node: CanvasNode; baseTitle: string; body: string }> = [];
-	const usedTitles = new Map<string, number>();
+	const drafts: DraftNode[] = [];
 	for (const index of orderedIndexes) {
 		const node = contentNodes[index]!;
-		let body = '';
+		let text = '';
 		let baseTitle = 'Untitled';
 		if (node.type === 'text') {
-			const presentation = deriveTextNodePresentation(stringValue(node.text));
-			baseTitle = presentation.title;
-			body = presentation.body;
+			text = normalizeNewlines(stringValue(node.text));
+			const bare = bareTextEncoding(text);
+			baseTitle = bare?.title ?? (deriveTextNodePresentation(text).title || 'Untitled');
+			drafts.push({ index, node, text, title: baseTitle, bare });
+			continue;
 		} else if (node.type === 'file') {
 			baseTitle = deriveFileNodeTitle(stringValue(node.file));
 			const file = stringValue(node.file);
 			const subpath = stringValue(node.subpath).replace(/^#/, '');
-			body = `![[${file}${subpath ? `#${subpath}` : ''}]]`;
+			text = `![[${file}${subpath ? `#${subpath}` : ''}]]`;
 		} else if (node.type === 'link') {
 			const url = stringValue(node.url);
 			baseTitle = deriveLinkNodeTitle(url);
-			body = `<${url}>`;
+			text = `<${url}>`;
 		}
-		drafts.push({ index, node, baseTitle: baseTitle || 'Untitled', body });
+		drafts.push({ index, node, text, title: baseTitle || 'Untitled', bare: null });
+	}
 
-		// Reserve every heading that will appear inside a card body too. GFM
-		// anchors are allocated globally, and Obsidian resolves a heading link
-		// by text, so node titles must not collide with a body heading.
-		for (const child of parseMarkdown(body).children) {
-			if (isHeading(child)) {
+	// Reserve headings that remain top-level in a bare section. The generated
+	// H2 title must not collide with them: GFM anchors are allocated globally
+	// and Obsidian resolves a heading link by text.
+	const usedTitles = new Map<string, number>();
+	for (const draft of drafts) {
+		if (draft.node.type !== 'text') continue;
+		const tree = parseMarkdown(draft.text);
+		for (const child of tree.children) {
+			if (isHeading(child) && child !== tree.children[0]) {
 				usedTitles.set(headingText(child).toLocaleLowerCase(), 1);
 			}
 		}
@@ -239,12 +325,32 @@ export function canvasToMarkdown(
 	const preparedByIndex = new Map<number, PreparedNode>();
 	const orderedNodes: PreparedNode[] = [];
 	for (const draft of drafts) {
-		const title = makeTitleUnique(draft.baseTitle, usedTitles);
+		let title: string;
+		let sectionMarkdown: string;
+		const bare =
+			draft.bare && !usedTitles.has(draft.bare.title.toLocaleLowerCase()) ? draft.bare : null;
+		if (bare) {
+			title = bare.title;
+			sectionMarkdown = bare.sectionMarkdown;
+			usedTitles.set(title.toLocaleLowerCase(), 1);
+		} else {
+			title = makeTitleUnique(draft.title, usedTitles);
+			const heading = `## ${escapeInlineLiteral(title)}`;
+			if (draft.node.type === 'text') {
+				sectionMarkdown = `${heading}\n\n${serializeCanvasCard('text', draft.text)}`;
+			} else if (draft.node.type === 'file') {
+				sectionMarkdown = `${heading}\n\n${serializeCanvasCard('file', draft.text)}`;
+			} else if (draft.node.type === 'link') {
+				sectionMarkdown = `${heading}\n\n${serializeCanvasCard('link', draft.text)}`;
+			} else {
+				sectionMarkdown = heading;
+			}
+		}
 		const item: PreparedNode = {
 			index: orderedNodes.length,
 			node: draft.node,
 			title,
-			body: draft.body,
+			sectionMarkdown,
 			slug: '',
 		};
 		preparedByIndex.set(draft.index, item);
@@ -267,9 +373,7 @@ export function canvasToMarkdown(
 	const skeletonParts: string[] = [];
 	if (titleLine) skeletonParts.push(titleLine);
 	for (const item of orderedNodes) {
-		skeletonParts.push(
-			`## ${escapeInlineLiteral(item.title)}${item.body ? `\n\n${item.body}` : ''}`,
-		);
+		skeletonParts.push(item.sectionMarkdown);
 	}
 	const skeleton = trimBlankLines(skeletonParts.join('\n\n'));
 	const slugger = new GithubSlugger();
@@ -334,8 +438,7 @@ export function canvasToMarkdown(
 	if (titleLine) parts.push(titleLine);
 	if (groupLines.length > 0) parts.push(groupLines.join('\n\n'));
 	for (const item of orderedNodes) {
-		let section = `## ${escapeInlineLiteral(item.title)}`;
-		if (item.body) section += `\n\n${item.body}`;
+		let section = item.sectionMarkdown;
 		const links = outgoingLines.get(item.index);
 		if (links && links.length > 0) section += `\n\n${links.join('\n')}`;
 		parts.push(section);

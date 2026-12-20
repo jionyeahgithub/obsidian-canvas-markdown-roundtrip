@@ -22,6 +22,7 @@ interface CaseReport {
 	generatedEdges: number;
 	validGeneratedCanvas: boolean;
 	canonicalIdempotent: boolean;
+	contentPayloadsPreserved: boolean;
 	cleanMarkdown: boolean;
 	originalCanvasWarnings: number;
 	reverseWarnings: number;
@@ -66,6 +67,7 @@ const beforeHash = createHash('sha256');
 const cases: CaseReport[] = [];
 let allValid = true;
 let allIdempotent = true;
+let allPayloadsPreserved = true;
 let allClean = true;
 let totalWarnings = 0;
 
@@ -90,8 +92,22 @@ for (const [index, path] of canvasFiles.entries()) {
 		!first.markdown.includes('undefined') &&
 		!first.markdown.includes('\u0000');
 	const canonicalIdempotent = first.markdown === second.markdown;
+	const payloads = (canvas: { nodes: Array<Record<string, unknown>> }): string[] =>
+		canvas.nodes
+			.filter((node) => ['text', 'file', 'link'].includes(String(node.type)))
+			.map((node) => {
+				if (node.type === 'text') return JSON.stringify(['text', node.text]);
+				if (node.type === 'file') {
+					return JSON.stringify(['file', node.file, node.subpath ?? null]);
+				}
+				return JSON.stringify(['link', node.url]);
+			})
+			.sort();
+	const contentPayloadsPreserved =
+		JSON.stringify(payloads(parsed.canvas)) === JSON.stringify(payloads(toCanvas.canvas));
 	allValid &&= generatedValidation.valid;
 	allIdempotent &&= canonicalIdempotent;
+	allPayloadsPreserved &&= contentPayloadsPreserved;
 	allClean &&= clean;
 	totalWarnings += first.warnings.length + toCanvas.warnings.length;
 	cases.push({
@@ -107,6 +123,7 @@ for (const [index, path] of canvasFiles.entries()) {
 		generatedEdges: toCanvas.canvas.edges.length,
 		validGeneratedCanvas: generatedValidation.valid,
 		canonicalIdempotent,
+		contentPayloadsPreserved,
 		cleanMarkdown: clean,
 		originalCanvasWarnings: first.warnings.length,
 		reverseWarnings: toCanvas.warnings.length,
@@ -139,6 +156,7 @@ const report = {
 	totals,
 	allGeneratedCanvasesValid: allValid,
 	allCanonicalRoundTripsIdempotent: allIdempotent,
+	allContentPayloadsPreserved: allPayloadsPreserved,
 	allMarkdownOutputsFreeOfStateJunk: allClean,
 	originalCanvasesUnchanged: originalsUnchanged,
 	note:
@@ -153,8 +171,11 @@ console.log(JSON.stringify(totals));
 console.log({
 	allGeneratedCanvasesValid: allValid,
 	allCanonicalRoundTripsIdempotent: allIdempotent,
+	allContentPayloadsPreserved: allPayloadsPreserved,
 	allMarkdownOutputsFreeOfStateJunk: allClean,
 	originalCanvasesUnchanged: originalsUnchanged,
 });
 console.log(`Report: ${reportPath}`);
-if (!allValid || !allIdempotent || !allClean || !originalsUnchanged) process.exitCode = 1;
+if (!allValid || !allIdempotent || !allPayloadsPreserved || !allClean || !originalsUnchanged) {
+	process.exitCode = 1;
+}

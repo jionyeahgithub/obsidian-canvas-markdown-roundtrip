@@ -1,12 +1,13 @@
 import GithubSlugger from 'github-slugger';
 import type { Blockquote, Heading, RootContent } from 'mdast';
+import { parseCanvasCardCallout } from './card-format';
+import type { CanvasContainerKind } from './card-format';
 import {
 	escapeInlineLiteral,
 	headingText,
 	isHeading,
 	normalizeNewlines,
 	parseMarkdown,
-	shiftTopLevelHeadingLevels,
 	trimBlankLines,
 } from './markdown-utils';
 import type { ConversionWarning } from './types';
@@ -19,10 +20,15 @@ export interface ParsedConnection {
 
 export interface ParsedSection {
 	title: string;
-	/** Canonical text stored in the Canvas node. */
+	/** The node type restored by this section. */
+	kind: CanvasContainerKind;
+	/** Exact text for a text card, or the canonical payload for a file/link. */
 	text: string;
-	/** Canonical body without the structural heading or connection list. */
+	/** Section body without the structural heading or connection list. */
 	body: string;
+	file?: string;
+	subpath?: string;
+	url?: string;
 	connections: ParsedConnection[];
 }
 
@@ -139,6 +145,29 @@ function rawOf(markdown: string, node: RootContent): string {
 	const end = node.position?.end.offset;
 	if (start === undefined || end === undefined) return '';
 	return markdown.slice(start, end);
+}
+
+function headingSourceContent(rawHeading: string): string {
+	const lines = normalizeNewlines(rawHeading).split('\n');
+	const first = lines[0] ?? '';
+	const atx = /^ {0,3}#{1,6}(?:[ \t]+|$)(.*)$/.exec(first);
+	if (atx) return (atx[1] ?? '').replace(/[ \t]+#+[ \t]*$/, '');
+	// Setext heading: the last line is the underline.
+	return lines.length > 1 ? trimBlankLines(lines.slice(0, -1).join('\n')) : '';
+}
+
+function parseEmbedPayload(content: string): { file: string; subpath?: string } | null {
+	const match = /^!\[\[([^[\]|#\n]+)(?:#([^[\]|#\n]+))?\]\]$/.exec(content.trim());
+	if (!match) return null;
+	return {
+		file: (match[1] ?? '').trim(),
+		...(match[2] ? { subpath: `#${match[2].trim()}` } : {}),
+	};
+}
+
+function parseAutolinkPayload(content: string): string | null {
+	const match = /^<([a-z][a-z\d+.-]*:[^\s<>]+)>$/i.exec(content.trim());
+	return match ? (match[1] ?? '') : null;
 }
 
 function isGroupCallout(node: RootContent, markdown: string): node is Blockquote {
@@ -273,12 +302,12 @@ export function parseBridgeMarkdown(markdown: string): ParsedMarkdownDocument {
 	if (nodeLevel !== null) {
 		for (let index = 0; index < sectionHeadings.length; index++) {
 			const heading = sectionHeadings[index]!;
+			const headingStart = heading.position?.start.offset ?? 0;
 			const start = heading.position?.end.offset ?? 0;
 			const next = sectionHeadings[index + 1]?.position?.start.offset ?? source.length;
 			const title = headingText(heading) || 'Untitled';
 			const bodyWithConnections = trimBlankLines(source.slice(start, next));
 			const { body: rawBody, lines } = splitTrailingConnectionBlock(bodyWithConnections);
-			const body = shiftTopLevelHeadingLevels(rawBody, 3);
 
 			const connections: ParsedConnection[] = [];
 			const unresolvedLines: string[] = [];
@@ -312,13 +341,71 @@ export function parseBridgeMarkdown(markdown: string): ParsedMarkdownDocument {
 
 			const bodyForNode =
 				unresolvedLines.length > 0
-					? [body, unresolvedLines.join('\n')].filter(Boolean).join('\n\n')
-					: body;
-			const escapedTitle = escapeInlineLiteral(title);
-			const text = bodyForNode
-				? `## ${escapedTitle}\n\n${bodyForNode}`
-				: `## ${escapedTitle}`;
-			sections.push({ title, text, body: bodyForNode, connections });
+					? [rawBody, unresolvedLines.join('\n')].filter(Boolean).join('\n\n')
+					: rawBody;
+
+			const callout = parseCanvasCardCallout(bodyForNode);
+			let kind: CanvasContainerKind = 'text';
+			let text = bodyForNode;
+			let file: string | undefined;
+			let subpath: string | undefined;
+			let url: string | undefined;
+			if (callout) {
+				if (callout.kind === 'text') {
+					text = callout.content;
+				} else if (callout.kind === 'file') {
+					const embed = parseEmbedPayload(callout.content);
+					if (embed) {
+						kind = 'file';
+						text = callout.content;
+						file = embed.file;
+						subpath = embed.subpath;
+					} else {
+						warnings.push({
+							code: 'invalid-card-container',
+							message: 'A canvas-file callout does not contain a single valid Obsidian embed.',
+						});
+						text = callout.content;
+					}
+				} else {
+					const parsedUrl = parseAutolinkPayload(callout.content);
+					if (parsedUrl) {
+						kind = 'link';
+						text = callout.content;
+						url = parsedUrl;
+					} else {
+						warnings.push({
+							code: 'invalid-card-container',
+							message: 'A canvas-link callout does not contain a single valid autolink.',
+						});
+						text = callout.content;
+					}
+				}
+			} else if (bodyForNode === '') {
+				// A heading-only section restores the heading's inline source.
+				// Thus Canvas text "Alpha" becomes "## Alpha" and back unchanged.
+				text = headingSourceContent(source.slice(headingStart, start));
+			} else {
+				// Ordinary Markdown outlines are supported: an H2 section title
+				// is normalized structurally, while its body stays literal and
+				// unshifted. This is also the unambiguous bare Canvas form.
+				const headingContent = headingSourceContent(source.slice(headingStart, start));
+				const normalizedHeading = headingContent.includes('\n')
+					? escapeInlineLiteral(title)
+					: headingContent;
+				text = `## ${normalizedHeading}\n\n${bodyForNode}`;
+			}
+
+			sections.push({
+				title,
+				kind,
+				text,
+				body: bodyForNode,
+				...(file ? { file } : {}),
+				...(subpath ? { subpath } : {}),
+				...(url ? { url } : {}),
+				connections,
+			});
 		}
 	}
 

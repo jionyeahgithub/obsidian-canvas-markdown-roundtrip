@@ -29,8 +29,16 @@ export const DEFAULT_SETTINGS: CanvasMarkdownSettings = {
 	maxGridColumns: DEFAULT_MAX_GRID_COLUMNS,
 };
 
+/**
+ * Bump this whenever the clean conversion profile changes in a way that makes
+ * an old cached Markdown/Canvas pair unsuitable for byte-exact restoration.
+ * Version 2 introduced explicit canvas-card/file/link callout containers.
+ */
+export const CONVERSION_FORMAT_VERSION = 2;
+
 export function settingsSignature(settings: CanvasMarkdownSettings): string {
 	return JSON.stringify({
+		format: CONVERSION_FORMAT_VERSION,
 		showDocumentTitle: settings.showDocumentTitle,
 		includeConnections: settings.includeConnections,
 		cardWidth: settings.cardWidth,

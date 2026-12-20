@@ -1,16 +1,17 @@
 {
-  "generatedAt": "2026-12-20T04:56:52.664Z",
+  "generatedAt": "2026-12-20T10:21:09.021Z",
   "totals": {
-    "canvases": 9,
-    "nodes": 419,
-    "edges": 410,
+    "canvases": 10,
+    "nodes": 424,
+    "edges": 414,
     "groups": 1,
-    "sections": 418,
-    "connections": 410,
+    "sections": 423,
+    "connections": 414,
     "warnings": 0
   },
   "allGeneratedCanvasesValid": true,
   "allCanonicalRoundTripsIdempotent": true,
+  "allContentPayloadsPreserved": true,
   "allMarkdownOutputsFreeOfStateJunk": true,
   "originalCanvasesUnchanged": true,
   "note": "This checks the pure core against real vault canvases. UI, preview, overwrite safeguards and byte-level snapshot restore are verified in Obsidian by scripts/verify-obsidian.mjs."

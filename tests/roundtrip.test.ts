@@ -117,6 +117,78 @@ describe('Canvas ↔ Markdown canonical round trip', () => {
 		for (const word of ['Alpha', 'Beta', 'Gamma', 'Delta']) expect(allText).toContain(word);
 	});
 
+	it('round-trips card-local Markdown text exactly without a snapshot', () => {
+		const texts = [
+			'# H1 in a card\n\n## H2 in the same card\n\n- item one\n- item two',
+			'## Existing H2 section\n\nIts body stays exactly as written.',
+			'A plain label',
+			'**Bold label**',
+			'> quoted line\n>\n> second quote',
+			'```ts\n## not a section\n- → [Fake](#fake)\n```',
+			'- → [Fake](#fake)',
+			'![[assets/image.png]]',
+			'<https://example.com/not-a-link-node>',
+			'> [!canvas-card]\n> Literal canvas-card content',
+			'## Heading with **bold**\n\nBody **bold**.',
+			'## Heading only',
+			'line one\n\nline two',
+			'',
+			'## Duplicate',
+			'## Duplicate',
+		];
+		const doc: CanvasDocument = {
+			nodes: texts.map((text, index) =>
+				textNode(`n${index}`, text, { x: index * 10, y: index * 5 }),
+			),
+			edges: [],
+		};
+		const first = canvasToMarkdown(doc, { documentTitle: 'Rich cards' }).markdown;
+		const back = markdownToCanvas(first, { filename: 'Rich cards' }).canvas;
+		const returnedTexts = back.nodes
+			.filter((node) => node.type === 'text')
+			.map((node) => String(node.text));
+		expect(returnedTexts).toEqual(texts);
+		expect(back.edges).toEqual([]);
+		expect(canvasToMarkdown(back, { documentTitle: 'Rich cards' }).markdown).toBe(first);
+		expect(first).toContain('> [!canvas-card]');
+	});
+
+	it('keeps file/link nodes distinct from text cards that look like embeds or autolinks', () => {
+		const doc: CanvasDocument = {
+			nodes: [
+				textNode('embedLike', '![[assets/image.png]]'),
+				textNode('linkLike', '<https://example.com>'),
+				{
+					id: 'image',
+					type: 'file',
+					file: 'assets/real.png',
+					subpath: '#Layer',
+					x: 0,
+					y: 0,
+					width: 300,
+					height: 100,
+				},
+				{
+					id: 'web',
+					type: 'link',
+					url: 'https://example.com/real',
+					x: 0,
+					y: 0,
+					width: 300,
+					height: 100,
+				},
+			],
+			edges: [],
+		};
+		const first = canvasToMarkdown(doc).markdown;
+		const back = markdownToCanvas(first).canvas;
+		expect(back.nodes.map((node) => node.type)).toEqual(['text', 'text', 'file', 'link']);
+		expect(back.nodes[0]).toMatchObject({ text: '![[assets/image.png]]' });
+		expect(back.nodes[1]).toMatchObject({ text: '<https://example.com>' });
+		expect(back.nodes[2]).toMatchObject({ file: 'assets/real.png', subpath: '#Layer' });
+		expect(back.nodes[3]).toMatchObject({ url: 'https://example.com/real' });
+	});
+
 	it('canonicalizes arbitrary Markdown into a fixed point', () => {
 		const markdown = [
 			'# A title that differs from the file name',
@@ -235,6 +307,18 @@ describe('Canvas ↔ Markdown canonical round trip', () => {
 			const { firstMarkdown, secondMarkdown, secondCanvas } = roundTripCanvas(doc, `Seed ${seed}`);
 			expect(secondMarkdown, `seed ${seed}`).toBe(firstMarkdown);
 			expect(validateCanvasDocument(secondCanvas), `seed ${seed}`).toEqual({ valid: true, errors: [] });
+			expect(
+				secondCanvas.nodes
+					.filter((node) => node.type === 'text')
+					.map((node) => String(node.text))
+					.sort(),
+				`seed ${seed} preserves every text payload exactly`,
+			).toEqual(
+				doc.nodes
+					.filter((node) => node.type === 'text')
+					.map((node) => String(node.text))
+					.sort(),
+			);
 			const contentNodes = secondCanvas.nodes.filter((node) => node.type !== 'group');
 			for (let a = 0; a < contentNodes.length; a++) {
 				for (let b = a + 1; b < contentNodes.length; b++) {

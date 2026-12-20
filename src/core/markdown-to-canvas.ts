@@ -1,7 +1,6 @@
 import { layoutCanvas } from './layout';
 import type { LayoutEdgeInput, LayoutGroupInput, LayoutNodeInput } from './layout';
 import { parseBridgeMarkdown } from './markdown-document';
-import { deriveFileNodeTitle, deriveLinkNodeTitle } from './node-title';
 import { CANVAS_METADATA_KEY } from './types';
 import type {
 	CanvasDocument,
@@ -10,26 +9,6 @@ import type {
 	MarkdownToCanvasResult,
 	MarkdownToCanvasStats,
 } from './types';
-
-function isAllowedDerivedTitle(title: string, derived: string): boolean {
-	if (title === derived) return true;
-	const escaped = derived.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-	return new RegExp(`^${escaped} \\(\\d+\\)$`).test(title);
-}
-
-function parseEmbedBody(body: string): { file: string; subpath?: string } | null {
-	const match = body.match(/^!\[\[([^[\]|#\n]+)(?:#([^[\]|#\n]+))?\]\]$/);
-	if (!match) return null;
-	return {
-		file: (match[1] ?? '').trim(),
-		...(match[2] ? { subpath: `#${match[2].trim()}` } : {}),
-	};
-}
-
-function parseAutolinkBody(body: string): string | null {
-	const match = body.match(/^<([a-z][a-z\d+.-]*:[^\s<>]+)>$/i);
-	return match ? (match[1] ?? '') : null;
-}
 
 /** Turn the clean Markdown profile, or an ordinary Markdown outline, into a Canvas document. */
 export function markdownToCanvas(
@@ -47,20 +26,17 @@ export function markdownToCanvas(
 	const offset = nodes.length;
 
 	parsed.sections.forEach((section, index) => {
-		const body = section.body.trim();
-		const embed = parseEmbedBody(body);
-		if (embed && isAllowedDerivedTitle(section.title, deriveFileNodeTitle(embed.file))) {
-			nodes.push({ type: 'file', file: embed.file, ...(embed.subpath ? { subpath: embed.subpath } : {}) });
-			sectionToNode.set(index, offset + index);
-			return;
+		if (section.kind === 'file' && section.file) {
+			nodes.push({
+				type: 'file',
+				file: section.file,
+				...(section.subpath ? { subpath: section.subpath } : {}),
+			});
+		} else if (section.kind === 'link' && section.url) {
+			nodes.push({ type: 'link', url: section.url });
+		} else {
+			nodes.push({ type: 'text', text: section.text });
 		}
-		const url = parseAutolinkBody(body);
-		if (url && isAllowedDerivedTitle(section.title, deriveLinkNodeTitle(url))) {
-			nodes.push({ type: 'link', url });
-			sectionToNode.set(index, offset + index);
-			return;
-		}
-		nodes.push({ type: 'text', text: section.text });
 		sectionToNode.set(index, offset + index);
 	});
 

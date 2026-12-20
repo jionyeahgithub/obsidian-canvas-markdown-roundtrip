@@ -15,6 +15,13 @@ Canvas looks like something a person laid out.
 
 - **Canvas → Markdown** produces readable H2 sections, natural titles, file
   embeds, URL autolinks, group callouts, and labelled navigation links.
+- **Markdown inside a text card stays Markdown.** A card's headings of every
+  level, lists, quotes, tables, code fences, links, and even connection-looking
+  lines are never reinterpreted as document structure. Rich text cards use a
+  visible `canvas-card` callout; short plain-text cards remain simple headings.
+- **No accidental node-type changes.** File nodes and link nodes use visible
+  `canvas-file` / `canvas-link` containers, so literal `![[embed]]` or
+  `<https://…>` text inside a normal text card stays text.
 - **Markdown → Canvas** produces a valid JSON Canvas with a deterministic
   left-to-right map, compact cluster boxes for groups, and readable card sizes.
 - **Clean by default.** No generated metadata is written into the document.
@@ -27,9 +34,9 @@ Canvas looks like something a person laid out.
   touching the visible document. Unchanged Canvas files keep their original
   layout through a round trip.
 - **Works for real Obsidian notes.** YAML frontmatter and a mismatched H1 are
-  kept by the snapshot; ordinary Markdown headings deeper than the section level
-  stay inside their card. Generated `#slug` links work natively in Obsidian's
-  Reading view and remain portable Markdown anchors.
+  kept by the snapshot; ordinary Markdown headings inside a card keep their
+  original level inside its container. Generated `#slug` links work natively in
+  Obsidian's Reading view and remain portable Markdown anchors.
 - **No network. No telemetry. No account. Free.**
 
 ![A synthetic demo Canvas before conversion](docs/images/source-canvas.png)
@@ -79,28 +86,41 @@ assigned, so they cannot clash with yours.
 ## What the Markdown looks like
 
 ````markdown
-# Product
+# Canvas notes
 
 > [!canvas-group] Research
-> [Alpha](#alpha) · [Beta](#beta)
+> [Product](#product) · [Alpha](#alpha) · [A card heading](#a-card-heading)
 
 ## Product
 
-A short introduction.
+> [!canvas-card]
+> Product
+>
+> A short introduction.
 
 - → [Alpha](#alpha) — explains
-- → [Beta](#beta)
+- → [A card heading](#a-card-heading)
 
 ## Alpha
 
-Alpha's body stays ordinary Markdown, with **bold**, lists, code, and tables.
+Alpha’s body stays ordinary Markdown, with **bold**, lists, code, and tables.
+
+## A card heading
+
+> [!canvas-card]
+> # A card heading
+>
+> - list item
+> - second item
 ````
 
 The generated output has no synthetic ids, no coordinates, no empty marker
-lines, and no plugin banner. Connections are normal Markdown links; groups are
-native Obsidian callouts. See [the format specification](docs/FORMAT.md) for
-the complete rules, including how headings inside cards are kept from turning
-into extra cards and how section order survives backwards links.
+lines, and no plugin banner. The only structural callouts are visible standard
+Markdown: `canvas-group` for group membership and `canvas-card` / `canvas-file`
+/ `canvas-link` for literal card content. Connections are normal Markdown
+links. See [the format specification](docs/FORMAT.md) for the complete rules,
+including how heading levels inside cards are kept verbatim and how section
+order survives backwards links.
 
 ## Settings
 
@@ -147,15 +167,17 @@ Git it may be included unless you ignore `.canvas-markdown-roundtrip/`. See
 This repository is developed evidence-first. The current build is checked by:
 
 - TypeScript type checking and ESLint with Obsidian's recommended rules;
-- **41 automated Vitest checks**: unit, service-state, property-style random
+- **45 automated Vitest checks**: unit, service-state, property-style random
   maps, clean-output, and fixed-point round-trip tests;
-- **42 assertions in a real Obsidian 1.15.1 window**, driven through Obsidian's
+- **57 assertions in a real Obsidian 1.15.1 window**, driven through Obsidian's
   official CLI: preview modal, confirm/replace/cancel states, real link-click
   navigation, exact snapshot restore, hidden state, generated Canvas rendering,
-  and zero captured JavaScript errors;
-- a read-only pass over **9 real vault Canvas files** (419 nodes, 410 edges, 1
-  group): 9/9 valid generated Canvases, 9/9 canonical idempotent round trips,
-  9/9 clean outputs, originals unchanged.
+  native canvas-card rendering for card-local Markdown, and zero captured
+  JavaScript errors;
+- a read-only pass over **10 real vault Canvas files** (424 nodes, 414 edges, 1
+  group): 10/10 valid generated Canvases, 10/10 canonical idempotent round
+  trips, 10/10 clean outputs, every content payload preserved, originals
+  unchanged.
 
 See [docs/VALIDATION.md](docs/VALIDATION.md) for commands, counts, and the full
 evidence trail. The screenshots in this README come from the real application.
@@ -164,7 +186,7 @@ evidence trail. The screenshots in this README come from the real application.
 
 ```bash
 npm install
-npm run check          # lint + 41 tests + type-check + production bundle
+npm run check          # lint + 45 tests + type-check + production bundle
 npm run build          # main.js (bundled; not committed)
 npm run prepare:test-vault
 # With test-vault open in Obsidian and its official CLI enabled:
@@ -188,12 +210,28 @@ docs/          format rules, validation evidence, release/submission notes
 
 ## Release status
 
-`0.1.0` is listed in the official Obsidian Community directory and has passed
+`0.2.0` is listed in the official Obsidian Community directory and has passed
 the automated review (Health: Excellent, Review: Passed). The GitHub release is
 published with verified `main.js`, `manifest.json`, and `styles.css` assets; the
 repository is public under the MIT license. See the
 [community listing](https://community.obsidian.md/plugins/canvas-markdown-roundtrip)
 and [release checklist](docs/SUBMISSION.md).
+
+## Support this project
+
+Canvas Markdown Roundtrip is free and local-only. If it saves you time, you can
+optionally buy the author a coffee. Donations do not unlock any features.
+
+### WeChat Pay
+
+![WeChat Pay QR code](docs/images/donate-wechat.jpg)
+
+### Alipay
+
+![Alipay QR code](docs/images/donate-alipay.jpg)
+
+Scan the code with the matching app. The payment recipient is shown by the app
+before you confirm.
 
 ## License
 
