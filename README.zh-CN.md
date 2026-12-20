@@ -163,11 +163,11 @@ Canvas Markdown Roundtrip 免费、本地运行。如果它为你节省了时间
 
 ### 微信支付
 
-![微信支付收款码](docs/images/donate-wechat.jpg)
+<img src="docs/images/donate-wechat.jpg" alt="微信支付收款码" width="200" />
 
 ### 支付宝
 
-![支付宝收款码](docs/images/donate-alipay.jpg)
+<img src="docs/images/donate-alipay.jpg" alt="支付宝收款码" width="200" />
 
 请使用对应的 App 扫码，并在确认前核对 App 中显示的收款人信息。
 

@@ -224,11 +224,11 @@ optionally buy the author a coffee. Donations do not unlock any features.
 
 ### WeChat Pay
 
-![WeChat Pay QR code](docs/images/donate-wechat.jpg)
+<img src="docs/images/donate-wechat.jpg" alt="WeChat Pay QR code" width="200" />
 
 ### Alipay
 
-![Alipay QR code](docs/images/donate-alipay.jpg)
+<img src="docs/images/donate-alipay.jpg" alt="Alipay QR code" width="200" />
 
 Scan the code with the matching app. The payment recipient is shown by the app
 before you confirm.

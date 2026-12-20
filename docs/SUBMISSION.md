@@ -75,7 +75,8 @@ it is attached to the GitHub release rather than committed. `manifest.json` and
 - Manifest `fundingUrl` has two labeled links to the README's `#wechat-pay` and
   `#alipay` sections; both QR images render in the public listing README.
 - Donation images: `docs/images/donate-wechat.jpg` and
-  `docs/images/donate-alipay.jpg` (user-provided QR codes).
+  `docs/images/donate-alipay.jpg` (user-provided QR codes, displayed at
+  200 px wide in both READMEs).
 
 ## Release notes
 
