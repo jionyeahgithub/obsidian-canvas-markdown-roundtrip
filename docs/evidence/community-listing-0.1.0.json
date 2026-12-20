@@ -1,0 +1,16 @@
+{
+  "observedAt": "2026-12-20T08:14:45.376896+00:00",
+  "url": "https://community.obsidian.md/plugins/canvas-markdown-roundtrip",
+  "httpStatus": 200,
+  "title": "Canvas Markdown Roundtrip - Obsidian Plugin",
+  "checks": {
+    "Convert Canvas diagrams to clean Markdown documents and back again.": true,
+    "Health Excellent": true,
+    "Review Passed": true,
+    "0.1.0": true,
+    "Desktop, Mobile": true,
+    "MIT": true,
+    "Canvas Export Editing": true
+  },
+  "publicExcerpt": "Canvas Markdown Roundtrip ... Health Excellent Review Passed ... Current version 0.1.0 ... Compatible with Obsidian 1.13.0 + ... Platforms Desktop, Mobile ... License MIT ... Community Plugins Canvas Export Editing"
+}

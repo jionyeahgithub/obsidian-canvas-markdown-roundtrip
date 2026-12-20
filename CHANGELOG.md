@@ -27,3 +27,6 @@ All notable changes to this project are documented here. The format follows
   layout, and no-network, no-telemetry implementation.
 - Unit, property-style, service-state, production-build, real-vault, and real
   Obsidian end-to-end verification scripts.
+- GitHub Actions release publishing, verified public release assets, public
+  GitHub repository, and a live Obsidian Community listing that passed its
+  automated review (Health: Excellent).

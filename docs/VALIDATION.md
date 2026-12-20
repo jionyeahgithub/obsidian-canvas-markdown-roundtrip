@@ -148,11 +148,22 @@ or personal data from that vault is copied into the repository or this report.
   GitHub Actions workflow using the job-scoped `GITHUB_TOKEN`; no token is
   stored in source. The workflow then verified the published asset list and
   recorded [`docs/evidence/github-release-0.1.0.json`](evidence/github-release-0.1.0.json).
+- The Obsidian Community listing is live at
+  <https://community.obsidian.md/plugins/canvas-markdown-roundtrip> and an
+  anonymous request returned HTTP 200. The public page reports version `0.1.0`,
+  desktop and mobile support, Obsidian 1.13.0+, MIT license, categories
+  **Canvas / Export / Editing**, **Health: Excellent**, and **Review: Passed**.
+  The plugin's automated review completed; its only note was a non-blocking
+  recommendation about GitHub artifact attestations. Network, behavior,
+  dependency, and code-obfuscation checks passed. Evidence:
+  [`docs/evidence/community-listing-0.1.0.json`](evidence/community-listing-0.1.0.json).
 
 ## What was not claimed
 
-- The plugin is not yet listed or approved in the official Obsidian Community
-  directory; directory review is a separate external process.
+- The listing has passed the directory's automated review; future updates can
+  trigger another review, and the plugin is maintained independently of
+  Obsidian. The optional artifact-attestation recommendation is not yet
+  implemented.
 - The clean conversion is not advertised as preserving every cosmetic field
   without the optional snapshot; see [FORMAT.md](FORMAT.md) for the precise
   mapping and loss model.

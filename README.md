@@ -39,8 +39,8 @@ Canvas looks like something a person laid out.
 ### From the community directory
 
 Search for **Canvas Markdown Roundtrip** in *Settings → Community plugins →
-Browse* once the directory review is complete. The 0.1.0 source and release are
-public; community-directory submission is in progress.
+Browse*. The plugin is listed in the official Obsidian Community directory and
+has passed the automated review.
 
 ### Manual / development install
 
@@ -188,11 +188,12 @@ docs/          format rules, validation evidence, release/submission notes
 
 ## Release status
 
-`0.1.0` is the first public release. The GitHub release is published with
-verified `main.js`, `manifest.json`, and `styles.css` assets; the repository is
-public under the MIT license. Community-directory review has not completed yet.
-The checklist and current state are tracked in
-[docs/SUBMISSION.md](docs/SUBMISSION.md).
+`0.1.0` is listed in the official Obsidian Community directory and has passed
+the automated review (Health: Excellent, Review: Passed). The GitHub release is
+published with verified `main.js`, `manifest.json`, and `styles.css` assets; the
+repository is public under the MIT license. See the
+[community listing](https://community.obsidian.md/plugins/canvas-markdown-roundtrip)
+and [release checklist](docs/SUBMISSION.md).
 
 ## License
 

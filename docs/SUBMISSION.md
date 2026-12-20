@@ -19,7 +19,16 @@
 - [x] Release asset names, non-zero sizes, non-draft/non-prerelease state, and
       anonymous HTTP downloads verified; downloaded bytes match local release
       build hashes (see `docs/evidence/github-public-verification.json`)
-- [ ] Submitted via community.obsidian.md and reviewed/published
+- [x] Submitted via community.obsidian.md, published, and passed the automated
+      community review (Health: Excellent, Review: Passed)
+
+Public listing: <https://community.obsidian.md/plugins/canvas-markdown-roundtrip>
+
+The automated review's only note is a non-blocking recommendation: release
+assets do not have GitHub artifact attestations. Network requests, behavior,
+dependencies, and code-obfuscation checks all passed. The GitHub-to-Obsidian
+account link is connected as `jionyeahgithub`; the public listing is live and
+anonymous requests return HTTP 200.
 
 ## Publishing privately first
 
