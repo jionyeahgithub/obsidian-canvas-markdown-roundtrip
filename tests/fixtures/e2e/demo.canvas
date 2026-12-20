@@ -1,0 +1,107 @@
+{
+	"nodes": [
+		{
+			"id": "group-story",
+			"type": "group",
+			"label": "The story",
+			"x": -40,
+			"y": -40,
+			"width": 940,
+			"height": 560
+		},
+		{
+			"id": "root",
+			"type": "text",
+			"text": "# Canvas Markdown Roundtrip\n\nA board becomes a clean document — and comes back again.",
+			"x": 0,
+			"y": 0,
+			"width": 360,
+			"height": 180
+		},
+		{
+			"id": "why",
+			"type": "text",
+			"text": "## Why it works\n\n- Readable headings\n- Meaningful links\n- Rich Markdown kept intact",
+			"x": 500,
+			"y": 0,
+			"width": 360,
+			"height": 180
+		},
+		{
+			"id": "steps",
+			"type": "text",
+			"text": "## Round trip\n\n1. Preview the result\n2. Convert\n3. Convert back without edits",
+			"x": 500,
+			"y": 280,
+			"width": 360,
+			"height": 180
+		},
+		{
+			"id": "sketch",
+			"type": "file",
+			"file": "attachments/sketch.svg",
+			"x": 1040,
+			"y": 0,
+			"width": 360,
+			"height": 180
+		},
+		{
+			"id": "spec",
+			"type": "link",
+			"url": "https://jsoncanvas.org",
+			"x": 1040,
+			"y": 280,
+			"width": 360,
+			"height": 120
+		},
+		{
+			"id": "loose",
+			"type": "text",
+			"text": " Loose note with an isolated idea. ",
+			"x": 1680,
+			"y": 560,
+			"width": 360,
+			"height": 120
+		}
+	],
+	"edges": [
+		{
+			"id": "root-why",
+			"fromNode": "root",
+			"fromSide": "right",
+			"toNode": "why",
+			"toSide": "left",
+			"label": "explains"
+		},
+		{
+			"id": "why-steps",
+			"fromNode": "why",
+			"fromSide": "bottom",
+			"toNode": "steps",
+			"toSide": "top",
+			"label": "then"
+		},
+		{
+			"id": "root-loose",
+			"fromNode": "root",
+			"fromSide": "right",
+			"toNode": "loose",
+			"toSide": "left"
+		},
+		{
+			"id": "steps-sketch",
+			"fromNode": "steps",
+			"fromSide": "right",
+			"toNode": "sketch",
+			"toSide": "left",
+			"label": "see sketch"
+		},
+		{
+			"id": "sketch-spec",
+			"fromNode": "sketch",
+			"fromSide": "bottom",
+			"toNode": "spec",
+			"toSide": "top"
+		}
+	]
+}

@@ -1,0 +1,10 @@
+{
+	"id": "canvas-markdown-roundtrip",
+	"name": "Canvas Markdown Roundtrip",
+	"version": "0.1.0",
+	"minAppVersion": "1.13.0",
+	"description": "Convert Canvas diagrams to clean Markdown documents and back again.",
+	"author": "jionyeahgithub",
+	"authorUrl": "https://github.com/jionyeahgithub",
+	"isDesktopOnly": false
+}

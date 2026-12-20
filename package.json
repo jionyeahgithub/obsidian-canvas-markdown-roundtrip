@@ -1,0 +1,54 @@
+{
+	"name": "obsidian-canvas-markdown-roundtrip",
+	"version": "0.1.0",
+	"description": "Convert Canvas diagrams to clean Markdown documents and back again.",
+	"private": true,
+	"type": "module",
+	"main": "main.js",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/jionyeahgithub/obsidian-canvas-markdown-roundtrip.git"
+	},
+	"homepage": "https://github.com/jionyeahgithub/obsidian-canvas-markdown-roundtrip#readme",
+	"bugs": {
+		"url": "https://github.com/jionyeahgithub/obsidian-canvas-markdown-roundtrip/issues"
+	},
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc --noEmit && node esbuild.config.mjs production",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"lint": "eslint .",
+		"check": "npm run lint && npm run test && npm run build",
+		"prepare:test-vault": "npm run build && node scripts/prepare-test-vault.mjs",
+		"test:obsidian": "npm run prepare:test-vault && node scripts/verify-obsidian.mjs",
+		"validate:vault": "tsx scripts/validate-real-vault.ts",
+		"package:release": "npm run check && node scripts/package-release.mjs",
+		"version": "node version-bump.mjs && git add manifest.json versions.json"
+	},
+	"keywords": [
+		"obsidian",
+		"canvas",
+		"markdown"
+	],
+	"author": "jionyeahgithub",
+	"license": "MIT",
+	"devDependencies": {
+		"@types/node": "^22.15.17",
+		"esbuild": "0.25.12",
+		"eslint": "^9.39.4",
+		"eslint-plugin-obsidianmd": "^0.4.0",
+		"github-slugger": "^2.0.0",
+		"globals": "^17.6.0",
+		"jiti": "^2.6.1",
+		"mdast-util-to-string": "^4.0.0",
+		"obsidian": "^1.16.0",
+		"remark-frontmatter": "^5.0.0",
+		"remark-parse": "^11.0.0",
+		"tsx": "^4.20.6",
+		"typescript": "5.9.3",
+		"typescript-eslint": "^8.76.0",
+		"unified": "^11.0.5",
+		"vitest": "^3.2.7"
+	}
+}

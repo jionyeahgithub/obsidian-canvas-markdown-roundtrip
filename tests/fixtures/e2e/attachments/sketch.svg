@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e0f2fe"/>
+      <stop offset="1" stop-color="#ede9fe"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" rx="28" fill="url(#bg)"/>
+  <g fill="none" stroke="#4f46e5" stroke-width="4" stroke-linecap="round">
+    <rect x="52" y="122" width="156" height="96" rx="16" fill="#ffffff"/>
+    <rect x="270" y="122" width="156" height="96" rx="16" fill="#ffffff"/>
+    <rect x="472" y="122" width="116" height="96" rx="16" fill="#ffffff"/>
+    <path d="M208 170h62M426 170h46"/>
+    <path d="m256 156 14 14-14 14M462 156l14 14-14 14"/>
+  </g>
+  <g fill="#312e81" font-family="sans-serif" font-size="18" text-anchor="middle">
+    <text x="130" y="176">Canvas</text>
+    <text x="348" y="176">Markdown</text>
+    <text x="530" y="176">Canvas</text>
+  </g>
+  <text x="320" y="62" fill="#312e81" font-family="sans-serif" font-size="26" font-weight="700" text-anchor="middle">Round trip, kept clean</text>
+</svg>

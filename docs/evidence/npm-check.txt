@@ -1,0 +1,30 @@
+
+> obsidian-canvas-markdown-roundtrip@0.1.0 check
+> npm run lint && npm run test && npm run build
+
+
+> obsidian-canvas-markdown-roundtrip@0.1.0 lint
+> eslint .
+
+
+> obsidian-canvas-markdown-roundtrip@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 <workspace>
+
+ ✓ tests/layout-and-validation.test.ts (7 tests) 4ms
+ ✓ tests/heading-anchors.test.ts (2 tests) 12ms
+ ✓ tests/markdown-to-canvas.test.ts (9 tests) 17ms
+ ✓ tests/canvas-to-markdown.test.ts (12 tests) 16ms
+ ✓ tests/conversion-service.test.ts (6 tests) 24ms
+ ✓ tests/roundtrip.test.ts (5 tests) 324ms
+
+ Test Files  6 passed (6)
+      Tests  41 passed (41)
+   Start at  12:56:23
+   Duration  599ms (transform 182ms, setup 0ms, collect 636ms, tests 396ms, environment 1ms, prepare 203ms)
+
+
+> obsidian-canvas-markdown-roundtrip@0.1.0 build
+> tsc --noEmit && node esbuild.config.mjs production

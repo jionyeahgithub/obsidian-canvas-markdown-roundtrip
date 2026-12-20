@@ -1,0 +1,234 @@
+{
+  "startedAt": "2026-12-20T04:56:35.932Z",
+  "obsidianVersion": "1.15.1 (installer 1.15.1)",
+  "pluginVersion": "0.1.0",
+  "assertions": [
+    {
+      "name": "Obsidian CLI is enabled",
+      "detail": "1.15.1 (installer 1.15.1)",
+      "passedAt": "2026-12-20T04:56:35.938Z"
+    },
+    {
+      "name": "CLI targets the generated test vault",
+      "detail": "test-vault",
+      "passedAt": "2026-12-20T04:56:38.464Z"
+    },
+    {
+      "name": "Canvas Markdown Roundtrip is loaded in Obsidian",
+      "detail": "",
+      "passedAt": "2026-12-20T04:56:38.464Z"
+    },
+    {
+      "name": "Plugin is enabled",
+      "detail": "",
+      "passedAt": "2026-12-20T04:56:38.464Z"
+    },
+    {
+      "name": "All three plugin commands are registered",
+      "detail": "canvas-markdown-roundtrip:canvas-to-markdown, canvas-markdown-roundtrip:markdown-to-canvas, canvas-markdown-roundtrip:convert-current-file",
+      "passedAt": "2026-12-20T04:56:38.464Z"
+    },
+    {
+      "name": "Plugin settings save through Obsidian",
+      "detail": "{\"openAfter\":false,\"preserve\":true}",
+      "passedAt": "2026-12-20T04:56:38.792Z"
+    },
+    {
+      "name": "Canvas view renders its cards in Obsidian",
+      "detail": "placeholders=0",
+      "passedAt": "2026-12-20T04:56:40.724Z"
+    },
+    {
+      "name": "Preview modal opens in the real app",
+      "detail": "将 Canvas 转换为 Markdown",
+      "passedAt": "2026-12-20T04:56:40.748Z"
+    },
+    {
+      "name": "Preview has conversion stats and target path",
+      "detail": "6 节 · 5 条连线 · 1 个分组 | 目标文件: demo.md",
+      "passedAt": "2026-12-20T04:56:40.748Z"
+    },
+    {
+      "name": "Preview contains clean Markdown",
+      "detail": "",
+      "passedAt": "2026-12-20T04:56:40.748Z"
+    },
+    {
+      "name": "Preview contains no lossless-state junk",
+      "detail": "",
+      "passedAt": "2026-12-20T04:56:40.748Z"
+    },
+    {
+      "name": "Preview reports no warnings for the valid Canvas",
+      "detail": "[]",
+      "passedAt": "2026-12-20T04:56:40.748Z"
+    },
+    {
+      "name": "Clicked modal control .cmr-footer button.mod-cta",
+      "detail": "正在转换…",
+      "passedAt": "2026-12-20T04:56:40.805Z"
+    },
+    {
+      "name": "Written Markdown equals the preview exactly",
+      "detail": "",
+      "passedAt": "2026-12-20T04:56:40.915Z"
+    },
+    {
+      "name": "Hidden round-trip sidecar is created",
+      "detail": "",
+      "passedAt": "2026-12-20T04:56:40.915Z"
+    },
+    {
+      "name": "Conversion respects the disabled open-after setting",
+      "detail": "demo.canvas",
+      "passedAt": "2026-12-20T04:56:40.920Z"
+    },
+    {
+      "name": "Sidecar stores the exact Markdown and a semantically equal Canvas",
+      "detail": "",
+      "passedAt": "2026-12-20T04:56:40.932Z"
+    },
+    {
+      "name": "Reading view renders the group as a native callout",
+      "detail": "",
+      "passedAt": "2026-12-20T04:56:42.317Z"
+    },
+    {
+      "name": "Reading view rewrites slug links to Obsidian heading targets",
+      "detail": "#Why it works | #Why it works",
+      "passedAt": "2026-12-20T04:56:42.317Z"
+    },
+    {
+      "name": "A generated connection link navigates to its heading in Obsidian",
+      "detail": "{\"before\":0,\"after\":417,\"headingTop\":77}",
+      "passedAt": "2026-12-20T04:56:43.201Z"
+    },
+    {
+      "name": "Test Canvas can be deleted through Obsidian",
+      "detail": "",
+      "passedAt": "2026-12-20T04:56:43.219Z"
+    },
+    {
+      "name": "Reverse preview announces snapshot restoration",
+      "detail": "未改动的源文件与目标文件已按往返数据逐字节还原。",
+      "passedAt": "2026-12-20T04:56:43.238Z"
+    },
+    {
+      "name": "Recreated target has no overwrite warning",
+      "detail": "",
+      "passedAt": "2026-12-20T04:56:43.238Z"
+    },
+    {
+      "name": "Clicked modal control .cmr-footer button.mod-cta",
+      "detail": "正在转换…",
+      "passedAt": "2026-12-20T04:56:43.310Z"
+    },
+    {
+      "name": "Unedited Markdown restores the Canvas byte for byte",
+      "detail": "8284f047160f306aa2ba14e3c522b8f5afb5a78c5de1662ed43f25c301fb4d9c",
+      "passedAt": "2026-12-20T04:56:43.315Z"
+    },
+    {
+      "name": "Different existing target triggers an explicit warning",
+      "detail": "目标文件已存在且内容不同。继续转换将替换它。",
+      "passedAt": "2026-12-20T04:56:43.969Z"
+    },
+    {
+      "name": "Overwrite confirmation uses a distinct warning button",
+      "detail": "[{\"text\":\"取消\",\"cls\":\"\"},{\"text\":\"替换目标文件\",\"cls\":\"mod-warning\"}]",
+      "passedAt": "2026-12-20T04:56:43.969Z"
+    },
+    {
+      "name": "Regenerated preview does not include the edited target-only text",
+      "detail": "",
+      "passedAt": "2026-12-20T04:56:43.969Z"
+    },
+    {
+      "name": "Clicked modal control .cmr-footer button.mod-warning",
+      "detail": "正在转换…",
+      "passedAt": "2026-12-20T04:56:44.045Z"
+    },
+    {
+      "name": "Confirmed replacement overwrites the previous Markdown",
+      "detail": "",
+      "passedAt": "2026-12-20T04:56:44.150Z"
+    },
+    {
+      "name": "Replacement target still contains no state junk",
+      "detail": "",
+      "passedAt": "2026-12-20T04:56:44.150Z"
+    },
+    {
+      "name": "Plain Markdown produces a preview with two actionable warnings",
+      "detail": "YAML frontmatter 不会放入 Canvas 卡片；无损往返数据会为反向转换保留它。 | H1 是文档标题而不是卡片；Canvas 使用文件名，无损往返数据会恢复原 H1。",
+      "passedAt": "2026-12-20T04:56:44.816Z"
+    },
+    {
+      "name": "Plain Markdown preview contains an edge and no stale target",
+      "detail": "",
+      "passedAt": "2026-12-20T04:56:44.817Z"
+    },
+    {
+      "name": "Clicked modal control .cmr-footer button.mod-cta",
+      "detail": "正在转换…",
+      "passedAt": "2026-12-20T04:56:44.887Z"
+    },
+    {
+      "name": "Generated Canvas is spec-shaped and has the expected structure",
+      "detail": "nodes=3, edges=1",
+      "passedAt": "2026-12-20T04:56:44.891Z"
+    },
+    {
+      "name": "Generated Canvas records Markdown section order invisibly",
+      "detail": "{\"version\":1,\"order\":[\"n000000000000001\",\"n000000000000002\",\"n000000000000003\"]}",
+      "passedAt": "2026-12-20T04:56:44.891Z"
+    },
+    {
+      "name": "Generated Canvas nodes are deterministic and valid",
+      "detail": "",
+      "passedAt": "2026-12-20T04:56:44.891Z"
+    },
+    {
+      "name": "Obsidian preserves the top-level order metadata",
+      "detail": "",
+      "passedAt": "2026-12-20T04:56:45.516Z"
+    },
+    {
+      "name": "Return conversion identifies the unchanged pair as identical",
+      "detail": "[{\"text\":\"关闭\",\"cls\":\"mod-cta\"}]",
+      "passedAt": "2026-12-20T04:56:46.817Z"
+    },
+    {
+      "name": "Clicked modal control .cmr-footer button.mod-cta",
+      "detail": "关闭",
+      "passedAt": "2026-12-20T04:56:46.822Z"
+    },
+    {
+      "name": "Original frontmatter and H1 survive the full round trip untouched",
+      "detail": "",
+      "passedAt": "2026-12-20T04:56:46.827Z"
+    },
+    {
+      "name": "Obsidian reports no captured JavaScript errors",
+      "detail": "No errors captured.",
+      "passedAt": "2026-12-20T04:56:46.832Z"
+    }
+  ],
+  "screenshots": [
+    "01-demo-canvas.png",
+    "02-canvas-to-markdown-preview.png",
+    "03-reading-view.png",
+    "04-markdown-to-canvas-restore-preview.png",
+    "05-overwrite-warning.png",
+    "06-field-notes-warnings-preview.png",
+    "07-generated-field-notes-canvas.png"
+  ],
+  "hashes": {
+    "markdownAfterForward": "b16075270973ebc6305a0bee20bbf84ff15ff5d9b34074af4ae68e9f952e1ce2",
+    "canvasBeforeRestore": "8284f047160f306aa2ba14e3c522b8f5afb5a78c5de1662ed43f25c301fb4d9c",
+    "canvasAfterRestore": "8284f047160f306aa2ba14e3c522b8f5afb5a78c5de1662ed43f25c301fb4d9c",
+    "fieldNotesMarkdownBefore": "524affa00a89d953cf4139840d3f593ebc74ba97ad0c6d1a2c8f980a0451e94c"
+  },
+  "errors": "No errors captured.",
+  "finishedAt": "2026-12-20T04:56:46.832Z"
+}
