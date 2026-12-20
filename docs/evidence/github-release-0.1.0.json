@@ -1,0 +1,28 @@
+{
+  "name": "v0.1.0 — Canvas Markdown Roundtrip",
+  "tagName": "0.1.0",
+  "isDraft": false,
+  "isPrerelease": false,
+  "url": "https://github.com/jionyeahgithub/obsidian-canvas-markdown-roundtrip/releases/tag/0.1.0",
+  "publishedAt": "2026-12-20T07:51:39Z",
+  "assets": [
+    {
+      "name": "main.js",
+      "size": 165716,
+      "state": "uploaded",
+      "content_type": null
+    },
+    {
+      "name": "manifest.json",
+      "size": 318,
+      "state": "uploaded",
+      "content_type": null
+    },
+    {
+      "name": "styles.css",
+      "size": 2519,
+      "state": "uploaded",
+      "content_type": null
+    }
+  ]
+}
