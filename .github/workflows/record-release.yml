@@ -1,0 +1,52 @@
+name: Record Published Release Evidence
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Wait for the published 0.1.0 release and record its assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          ok=0
+          for attempt in $(seq 1 72); do
+            if gh release view 0.1.0 --json name,tagName,isDraft,isPrerelease,url,publishedAt,assets \
+              > release-view.json 2>/dev/null; then
+              if jq -e '
+                .isDraft == false and .isPrerelease == false and
+                (.assets | map(.name) | sort) == ["main.js","manifest.json","styles.css"] and
+                (.assets | all(.size > 0))
+              ' release-view.json >/dev/null; then
+                ok=1
+                break
+              fi
+            fi
+            sleep 5
+          done
+          test "$ok" = "1"
+          jq '{
+            name, tagName, isDraft, isPrerelease, url, publishedAt,
+            assets: [.assets[] | {name, size, state, content_type}]
+          }' release-view.json > docs/evidence/github-release-0.1.0.json
+          cat docs/evidence/github-release-0.1.0.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/evidence/github-release-0.1.0.json
+          if git diff --cached --quiet; then
+            echo "Release evidence is already committed."
+          else
+            git commit -m "ci: record verified 0.1.0 release evidence"
+            git push origin main
+          fi
