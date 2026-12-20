@@ -11,10 +11,14 @@
 - [x] No default hotkey, no plugin ID inside command IDs, no sample code
 - [x] Declarative settings definitions for Obsidian 1.13+ search
 - [x] Automated tests, real Obsidian E2E evidence, real-vault read-only evidence
-- [x] Private GitHub repository created and initial commit pushed
-- [ ] GitHub release `0.1.0` with release assets (pushed tag triggers
+- [x] GitHub repository created as private, validated, then made public
+- [x] GitHub release `0.1.0` with release assets (pushed tag triggers
       `.github/workflows/release.yml`, which builds and attaches the assets)
-- [ ] Repository made public after validation sign-off
+- [x] Repository made public after validation sign-off; anonymous API check
+      returned `private: false`, `visibility: public`
+- [x] Release asset names, non-zero sizes, non-draft/non-prerelease state, and
+      anonymous HTTP downloads verified; downloaded bytes match local release
+      build hashes (see `docs/evidence/github-public-verification.json`)
 - [ ] Submitted via community.obsidian.md and reviewed/published
 
 ## Publishing privately first

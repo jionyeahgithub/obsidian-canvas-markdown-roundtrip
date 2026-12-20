@@ -127,10 +127,32 @@ labels, Chinese text and titles, a 106-node map, a 105-node group-bearing map
 with cycles/duplicates, and 9 files of varying sizes. No user text, file names,
 or personal data from that vault is copied into the repository or this report.
 
+## Delivery and settings checks
+
+- The Obsidian plugin settings tab was opened in the live app after the final
+  build: 12 setting rows, 4 sliders, and 5 toggles rendered, including both
+  sections, descriptions, and current values. Changing **Card width** to 440
+  updated both the in-memory setting and `data.json`; it was restored to 420
+  afterwards. No JavaScript errors were captured.
+- After validation sign-off the GitHub repository was changed from private to
+  public. An unauthenticated request to the GitHub REST API returned HTTP 200,
+  `private: false`, `visibility: public`, `fork: false`, default branch `main`,
+  and SPDX license `MIT`.
+- Release `0.1.0` was confirmed published (`draft: false`, `prerelease: false`).
+  Anonymous downloads of `main.js`, `manifest.json`, and `styles.css` returned
+  HTTP 200 and byte-for-byte matched the local release assets and SHA-256
+  checksums (`main.js` 165716 bytes, `manifest.json` 318 bytes, `styles.css`
+  2519 bytes). Machine evidence:
+  [`docs/evidence/github-public-verification.json`](evidence/github-public-verification.json).
+- The release itself was built and attached by the repository's tag-triggered
+  GitHub Actions workflow using the job-scoped `GITHUB_TOKEN`; no token is
+  stored in source. The workflow then verified the published asset list and
+  recorded [`docs/evidence/github-release-0.1.0.json`](evidence/github-release-0.1.0.json).
+
 ## What was not claimed
 
-- The plugin is not yet submitted to or approved by the official Obsidian
-  Community directory; the listing/review is a separate external process.
+- The plugin is not yet listed or approved in the official Obsidian Community
+  directory; directory review is a separate external process.
 - The clean conversion is not advertised as preserving every cosmetic field
   without the optional snapshot; see [FORMAT.md](FORMAT.md) for the precise
   mapping and loss model.

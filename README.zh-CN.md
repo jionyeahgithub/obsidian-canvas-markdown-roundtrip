@@ -22,7 +22,7 @@
 
 ### 社区插件市场
 
-在 Obsidian 的 **设置 → 第三方插件 → 浏览** 搜索 **Canvas Markdown Roundtrip**（待正式上架后可用）。当前 0.1.0 处于私有验证阶段，尚未提交上架。
+在 Obsidian 的 **设置 → 第三方插件 → 浏览** 搜索 **Canvas Markdown Roundtrip**（待社区目录审核完成后可用）。0.1.0 的源码和 Release 已公开，社区目录提交正在进行中。
 
 ### 手动 / 开发安装
 
@@ -140,7 +140,7 @@ npm run validate:vault -- /path/to/vault
 
 ## 发布状态
 
-0.1.0 是第一个私有验证版本，尚未进入 Obsidian 官方社区目录。后续发布/上架步骤见 [docs/SUBMISSION.md](docs/SUBMISSION.md)。
+0.1.0 是第一个公开版本。GitHub Release 已发布并核验了 `main.js`、`manifest.json`、`styles.css` 三个附件；仓库以 MIT 许可证公开。Obsidian 官方社区目录的审核尚未完成，当前进度见 [docs/SUBMISSION.md](docs/SUBMISSION.md)。
 
 ## 许可证
 
