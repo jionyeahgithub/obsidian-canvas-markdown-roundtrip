@@ -11,4 +11,10 @@ Canvas Markdown Roundtrip is a local-only plugin.
   `.canvas-markdown-roundtrip/` folder inside the same vault. It never leaves
   the vault unless you choose to sync or commit that folder yourself.
 
-There are no third-party services to disclose.
+The README contains optional WeChat Pay and Alipay QR codes. They are plain
+documentation images: the plugin does not open payment pages, process payments,
+or send any data to those services. A payment happens only if you scan a code
+in your own payment app. The `fundingUrl` manifest entries link to those README
+subsections, not to a runtime service.
+
+There are no third-party services used by the plugin to disclose.

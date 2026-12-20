@@ -1,0 +1,45 @@
+{
+  "observedAt": "2026-12-20T10:40:14.447560+00:00",
+  "url": "https://community.obsidian.md/plugins/canvas-markdown-roundtrip",
+  "httpStatus": 200,
+  "title": "Canvas Markdown Roundtrip - Obsidian Plugin",
+  "currentVersion": "0.2.0",
+  "checks": {
+    "http200": true,
+    "title": true,
+    "version0.2.0": true,
+    "healthExcellent": true,
+    "reviewPassed": true,
+    "categories": true,
+    "licenseMIT": true,
+    "desktopMobile": true,
+    "minVersion": true,
+    "coffeeTipsInDescription": true,
+    "donationImagesInReadme": true,
+    "fundingLinkVisible": true
+  },
+  "automatedReview": {
+    "version": "0.2.0",
+    "commit": "5d29cc4",
+    "status": "Completed",
+    "result": "Passed",
+    "health": "Excellent",
+    "recommendation": "Missing GitHub artifact attestations for release assets (non-blocking)",
+    "networkRequests": "Pass",
+    "behavior": "Pass",
+    "dependencies": "Pass",
+    "codeObfuscation": "Pass",
+    "buildVerification": "Pass — reproduced the release main.js byte-for-byte from source"
+  },
+  "funding": {
+    "manifestFundingUrl": {
+      "WeChat Pay": "https://github.com/jionyeahgithub/obsidian-canvas-markdown-roundtrip#wechat-pay",
+      "Alipay": "https://github.com/jionyeahgithub/obsidian-canvas-markdown-roundtrip#alipay"
+    },
+    "publicSupportLinkObserved": "https://github.com/jionyeahgithub/obsidian-canvas-markdown-roundtrip#wechat-pay",
+    "qrImages": [
+      "docs/images/donate-wechat.jpg",
+      "docs/images/donate-alipay.jpg"
+    ]
+  }
+}

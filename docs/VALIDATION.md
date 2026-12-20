@@ -138,7 +138,7 @@ repository or this report.
 
 ## Delivery and settings checks
 
-- The Obsidian plugin settings tab was opened in the live app after the final
+- The Obsidian plugin settings tab was opened in the live app on the 0.2.0
   build: 12 setting rows, 4 sliders, and 5 toggles rendered, including both
   sections, descriptions, and current values. Changing **Card width** to 440
   updated both the in-memory setting and `data.json`; it was restored to 420
@@ -157,15 +157,32 @@ repository or this report.
   GitHub Actions workflow using the job-scoped `GITHUB_TOKEN`; no token is
   stored in source. The workflow then verified the published asset list and
   recorded [`docs/evidence/github-release-0.1.0.json`](evidence/github-release-0.1.0.json).
+- Release `0.2.0` was published by the same tag-triggered workflow. The
+  workflow's recorded evidence confirms `draft: false`, `prerelease: false`,
+  and three uploaded assets. Anonymous downloads returned HTTP 200 for
+  `main.js` (168554 bytes), `manifest.json` (528 bytes), and `styles.css`
+  (2519 bytes); all three byte-for-byte matched the freshly built local
+  release package and its SHA-256 sums. Machine evidence:
+  [`docs/evidence/github-release-0.2.0.json`](evidence/github-release-0.2.0.json) and
+  [`docs/evidence/github-public-verification-0.2.0.json`](evidence/github-public-verification-0.2.0.json).
+- The current manifest also declares optional `fundingUrl` links for WeChat Pay
+  and Alipay, pointing to the two QR-code subsections in the README. The plugin
+  itself still makes no network requests and has no payment or feature gate.
 - The Obsidian Community listing is live at
   <https://community.obsidian.md/plugins/canvas-markdown-roundtrip> and an
-  anonymous request returned HTTP 200. The public page reports version `0.1.0`,
+  anonymous request returned HTTP 200. The public page now reports version `0.2.0`,
   desktop and mobile support, Obsidian 1.13.0+, MIT license, categories
   **Canvas / Export / Editing**, **Health: Excellent**, and **Review: Passed**.
-  The plugin's automated review completed; its only note was a non-blocking
-  recommendation about GitHub artifact attestations. Network, behavior,
-  dependency, and code-obfuscation checks passed. Evidence:
-  [`docs/evidence/community-listing-0.1.0.json`](evidence/community-listing-0.1.0.json).
+  A scan for `0.2.0` at commit `5d29cc4` completed; its only note was the same
+  non-blocking recommendation about GitHub artifact attestations. Network,
+  behavior, dependency, and code-obfuscation checks passed, and **build
+  verification** confirmed the release `main.js` is reproducible byte-for-byte
+  from source. The updated directory long description mentions the optional
+  WeChat Pay / Alipay tips; both QR images render in the listing README, and the
+  public page shows a **Support** link to the README's WeChat Pay section.
+  Evidence: [`docs/evidence/community-listing-0.2.0.json`](evidence/community-listing-0.2.0.json);
+  the earlier [`community-listing-0.1.0.json`](evidence/community-listing-0.1.0.json)
+  remains as history.
 
 ## What was not claimed
 

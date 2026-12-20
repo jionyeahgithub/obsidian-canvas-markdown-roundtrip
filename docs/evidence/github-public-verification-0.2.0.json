@@ -1,0 +1,43 @@
+{
+  "observedAt": "2026-12-20T10:34:40.039044+00:00",
+  "repository": {
+    "full_name": "jionyeahgithub/obsidian-canvas-markdown-roundtrip",
+    "private": false,
+    "visibility": "public",
+    "fork": false,
+    "default_branch": "main",
+    "license": "MIT",
+    "html_url": "https://github.com/jionyeahgithub/obsidian-canvas-markdown-roundtrip"
+  },
+  "release": {
+    "tag_name": "0.2.0",
+    "name": "v0.2.0 — Canvas Markdown Roundtrip",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-12-20T10:33:54Z",
+    "html_url": "https://github.com/jionyeahgithub/obsidian-canvas-markdown-roundtrip/releases/tag/0.2.0",
+    "assets": [
+      {
+        "name": "main.js",
+        "size": 168554,
+        "sha256": "07e0f08f7d8795e72683630caf41317d7e1f718e06836609fe66f07d8c7c86cc",
+        "anonymous_http_status": 200,
+        "matches_local_asset": true
+      },
+      {
+        "name": "manifest.json",
+        "size": 528,
+        "sha256": "3312d51423d5a5e25ac80932fa1cac4cff2bc6bf6c0e1964fe14f05325d41986",
+        "anonymous_http_status": 200,
+        "matches_local_asset": true
+      },
+      {
+        "name": "styles.css",
+        "size": 2519,
+        "sha256": "7510f499a15cac76e5d84692195fbe0b57de064710de9efc4f95d2c27b19fb66",
+        "anonymous_http_status": 200,
+        "matches_local_asset": true
+      }
+    ]
+  }
+}
